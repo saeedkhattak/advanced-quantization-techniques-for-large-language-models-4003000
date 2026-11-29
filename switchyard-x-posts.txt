@@ -1,0 +1,185 @@
+=== 1. STORY ===
+
+NVIDIA Open-Sourced a Router That Picks the Model for Each Step of an Agent's Run
+
+Watch a coding agent work for an hour and most of it is dull. Open a file. Change a line. Run the tests. Change it again.
+
+Most setups still send every one of those turns to the same expensive model.
+
+NeMo Switchyard is NVIDIA's open-source attempt at fixing that. It sits between your agent and your models and decides, request by request, whether the capable model or the cheaper one should answer.
+
+The default router is called Stage. It doesn't just read the prompt. It reads the agent's recent tool results.
+
+• Errors, repeated failures or the agent spinning without reading or writing anything: go to the capable model
+• Clean edits with no recent errors: go to the efficient model
+• Not sure: ask an optional classifier model, or fall back to a default
+• Context got compacted: switch to the capable model
+
+So the choice can change halfway through a task. RouteLLM from LMSYS (2024), for comparison, scores each query and sends it to a strong or weak model. Switchyard watches how the run is going.
+
+The team's own numbers on DeepSWE v1.1 (113 coding tasks, three runs, Codex CLI, GPT-6 Astra as the capable model and GPT-6 Luna as the cheap one):
+
+• Astra only: 72.27% solved
+• Stage routing: 72.86%, about 22.6% cheaper
+• Astra plans, Luna does the edits: 69.32%, about 82.1% cheaper
+• Luna only: 62.54%, about 96.4% cheaper
+
+On a second benchmark, SWE-Atlas-QnA, Stage saved only 9.2% and scored 58.60% against Astra's 59.95%. The savings depend heavily on the workload.
+
+If you just want to use it, there are ready paths. OpenRouter hosts it (set model to nvidia/switchyard). There's a Claude Code plugin that switches between Sonnet and Opus (Linux x86_64 only), a VS Code Copilot Chat example, Agent Router on Envoy, NeMo Relay and an experimental LiteLLM plugin.
+
+If you build agents, the core is a Rust library called libsy with Python, TypeScript and Go bindings. You keep your model clients and keys. It hands back the routing decision. Version 0.4.0 came out on 23 November 2026 with breaking API changes, and it's still pre-1.0.
+
+Now the caveats. Every benchmark above was run by the Switchyard team. Costs are estimates from token counts and OpenRouter list prices from 9 September 2026, not real invoices, and they leave out judge-model costs. The standalone server is for demos only. And the README says it plainly: "A cheaper model call does not guarantee a cheaper successfully completed task."
+
+Apache 2.0, about 3.8k stars as of 29 Nov 2026.
+
+The cheapest agent may be the one that knows when it's stuck.
+
+Links in reply 👇
+
+
+=== 2. KARPATHY STYLE ===
+
+NVIDIA's Switchyard and the Free Signal Inside Every Agent Run
+
+Model routing usually gets framed as a classification problem. Look at the prompt, guess how hard it is, pick a model.
+
+The interesting part of NVIDIA's NeMo Switchyard isn't the picking. It's where the difficulty signal comes from.
+
+A coding agent produces a stream of tool results. Test failed. File written. Command errored again. Read five files, wrote nothing. That stream is basically a live readout of whether the agent is struggling, and you get it for free.
+
+Switchyard's Stage router scores that history. Errors, repeated failures and "spinning" push toward the capable model. A run of clean edits pushes toward the cheap one. The score goes through a tanh, and a 0.5 threshold decides. Compaction is a hard override to the big model.
+
+The analogy I'd use is a senior engineer pairing with a junior. The senior doesn't type every line. They step in when the tests go red and step back when things are flowing.
+
+Does it work? On the team's own DeepSWE v1.1 runs (GPT-6 Astra as the capable model, GPT-6 Luna as the cheap one, 113 tasks times 3), Stage solved 72.86% vs 72.27% for Astra alone, at an estimated 22.6% lower cost. Letting Astra plan and Luna execute cut cost about 82% for 69.32%.
+
+But on SWE-Atlas-QnA the same idea saved only 9.2%. Q&A-style tasks give fewer clean edit signals, I think, so the router has less to go on. That's my guess, not something they tested.
+
+Imo the vocabulary is the fragile part. It's tuned for coding agents (reads, writes, shell, test results). An agent that does research or browses the web has a very different trace.
+
+What I'd actually want to see: a plot of where in each run the switches happened, how often a switch to the cheap model caused a failure later, and the same experiment on a non-coding agent.
+
+Rust core, Apache 2.0, v0.4.0 from 23 Nov 2026. All numbers above are self-reported, with costs estimated from list prices.
+
+Links in reply 👇
+
+
+=== 3. SIMON WILLISON STYLE ===
+
+Notes on NVIDIA NeMo Switchyard 0.4.0
+
+NeMo Switchyard is a routing library from NVIDIA. The README's own summary:
+
+"Switchyard is an open-source library that helps an AI agent choose which model handles each request. It combines efficient models with more capable models so you can balance task success, cost, and latency on your workload."
+
+The core is a Rust crate, switchyard-libsy, marked Beta. There are Python (nemo-switchyard on PyPI), TypeScript and Go bindings. Version 0.4.0 was published to PyPI on 23 November 2026. Apache 2.0.
+
+Two things stood out to me as worth a closer look.
+
+First, the Stage router reads tool results rather than prompt text. From the docs, it scores "severity (windowed error severity), spinning (deep churn with no reads or writes), and exploring" toward the capable model, and the share of recent writes toward the efficient one. The contents of read and search results don't count as errors unless the tool reports a failure, and reading a missing file doesn't count either.
+
+Second, the integration surface. There's a Claude Code plugin that routes between Sonnet and Opus on your existing Claude login (Linux x86_64, glibc 2.35+, Claude Code 2.1.301+), with /switchyard off to pause it. OpenRouter also exposes it as the model nvidia/switchyard.
+
+The benchmark table for DeepSWE v1.1, GPT-6 Astra and GPT-6 Luna, three runs of 113 tasks:
+
+• Astra only: 245/339, 72.27%
+• Stage: 247/339, 72.86%, 22.6% estimated savings
+• Plan/Execute via Stage: 235/339, 69.32%, 82.1%
+• Luna only: 212/339, 62.54%, 96.4%
+
+Things to be careful about:
+
+• These are the team's own runs. Costs come from "session token counts and a fixed price table, not provider invoices", using OpenRouter list prices from 2026-09-09, and they exclude judge calls.
+• On SWE-Atlas-QnA, Stage saved 9.2% and lost 1.35 points.
+• "The standalone server is provided only for demos and local evaluation. It is not a supported production deployment path."
+• 0.4.0 has source-breaking API changes. The README says to pin your version.
+• Known issue from 0.2.0: a cancelled request can keep running upstream and still cost money.
+
+The line in the README I'd keep in mind: "A cheaper model call does not guarantee a cheaper successfully completed task."
+
+Docs, benchmark configs and the Claude Code plugin are linked in the reply 👇
+
+
+=== 4. SWYX STYLE ===
+
+Routing Is Moving Inside the Agent Loop
+
+For two years "LLM routing" meant one thing: look at a prompt, pick a model, done.
+
+The agent era breaks that. One task is now hundreds of model calls, and they're not equally hard. NVIDIA's NeMo Switchyard (v0.4.0, 23 Nov 2026) is a clear sign of where this is heading.
+
+Quick map of where things stand:
+
+• RouteLLM (LMSYS, 2024): routers trained on preference data, strong vs weak model, one query at a time
+• vLLM Semantic Router: routing based on signals in each request, built into the serving layer, v0.1 shipped January 2026
+• NotDiamond: a commercial router service
+• Switchyard: embedded in the agent harness, reads the run's tool history and can change models mid-task
+
+That last part is the new bit. Switchyard's Stage router treats errors and churn as "send it to the capable model" and clean edits as "the cheap one can handle this".
+
+The team's DeepSWE v1.1 numbers (self-reported, GPT-6 Astra and GPT-6 Luna, Codex CLI) show the shape of the trade. Matching Astra's accuracy saved about 22.6%. Accepting about 3 points less accuracy saved about 82%. On SWE-Atlas-QnA the saving fell to 9.2%.
+
+Distribution matters as much as the algorithm. It's already on OpenRouter as nvidia/switchyard, in Agent Router on Envoy, NeMo Relay, an experimental LiteLLM plugin, and there's a Claude Code plugin that flips between Sonnet and Opus.
+
+Caveats: pre-1.0, breaking changes in 0.4.0, costs estimated from list prices rather than bills.
+
+My take: the router stops being a gateway feature and becomes part of the harness. Whoever owns the agent loop owns the cost curve. Expect every coding agent to ship some version of this within a year.
+
+Links in reply 👇
+
+
+=== 5. HAMEL HUSAIN STYLE ===
+
+Before You Put a Router in Front of Your Agent
+
+NVIDIA released NeMo Switchyard 0.4.0 on 23 November 2026. It routes each agent request between a capable model and a cheaper one. Its default router reads the agent's tool results: errors push to the big model, clean edits push to the small one.
+
+Here's what it gives you.
+
+A Rust library (libsy) with Python, TypeScript and Go bindings that returns a routing decision while you keep your own clients and keys. Benchmark configs in the repo you can rerun. An honest README that says "A cheaper model call does not guarantee a cheaper successfully completed task." And a docs section with a tuning loop, which is the right instinct.
+
+Here's what it doesn't give you.
+
+Evidence on your workload. The published numbers are the team's own, on coding benchmarks with GPT-6 Astra and GPT-6 Luna. On DeepSWE v1.1 Stage routing matched Astra-only accuracy (72.86% vs 72.27%) for about 22.6% less estimated cost. On SWE-Atlas-QnA it saved 9.2% and lost 1.35 points. Same router, very different payoff.
+
+Costs are computed from token counts and OpenRouter list prices from 9 Sept 2026, and judge calls are excluded. Your bill may look different.
+
+If I were evaluating this, the recipe is short:
+
+• Collect 50 to 100 real tasks from your agent, with a way to check pass or fail
+• Run the big model alone. That's your baseline for success rate and cost per solved task
+• Run the cheap model alone, so you know the floor
+• Run Switchyard on the same tasks, three times if you can afford it
+• Compare cost per successful task, not cost per call
+• Read the traces where routing sent a hard turn to the cheap model and the task failed
+
+The last step is where you learn whether the router fits your agent. A routing config is a model of your traffic. Check it against your traffic.
+
+Links in reply 👇
+
+
+=== 6. ETHAN MOLLICK STYLE ===
+
+Does Every Step of an AI Agent Need the Smartest Model?
+
+AI agents now do long tasks on their own, like fixing a bug across a codebase. Each task can mean hundreds of calls to a model. The question is whether all of those calls need the most expensive one.
+
+NVIDIA's answer is an open-source tool called NeMo Switchyard. It decides, step by step, which model should handle the next piece of work.
+
+Think of a busy kitchen. The head chef doesn't chop every onion. They step in when a sauce breaks, and leave the routine prep to others. Switchyard's default router works the same way. If the agent hits errors or starts going in circles, it calls in the stronger model. If the work is going smoothly, it lets the cheaper model carry on.
+
+What do we actually know? The team ran its own tests on coding tasks using two GPT-6 models (a larger one called Astra and a cheaper one called Luna).
+
+On one benchmark, routing matched the larger model's success rate (about 73% of tasks) at an estimated 22.6% lower cost. Letting the big model plan and the small one do the work cut costs by about 82%, with a drop to about 69%.
+
+On a second benchmark the savings almost disappeared: 9.2%, with slightly worse results.
+
+So the evidence points both ways. Sometimes the expensive model is mostly wasted effort. Sometimes nearly every step needs it. These are the company's own tests, and the costs are estimates from list prices, not real bills.
+
+The tool's own documentation is careful here: a cheaper call doesn't guarantee a cheaper finished task.
+
+If machines can learn when a problem is hard, what does that mean for how organisations decide who works on what?
+
+Links in reply 👇
