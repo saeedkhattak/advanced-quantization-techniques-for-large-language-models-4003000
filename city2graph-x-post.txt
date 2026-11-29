@@ -169,22 +169,28 @@ Context: BSD-3, Python 3.12+, stable since 1.0 in July 2026, with a 2026 paper i
 Links in reply 👇
 
 
-=== 6. ETHAN MOLLICK STYLE ===
-Can AI Understand a City?
+=== 6. ETHAN MOLLICK STYLE (with your passage) ===
+Turning a City Into a Graph a Neural Network Can Read
 
-To most machine-learning models, a city is a spreadsheet. One row per neighbourhood, with columns for population, income and number of shops.
+Say you want a model to understand a neighbourhood. Not one street, the whole thing: the buildings, the roads they face, the bus stops, how many people travel from one zone to another.
 
-Cities don't really work like rows, though. A café does well partly because of the street it faces, the bus stop nearby and how many people pass through from other parts of town.
+To most machine-learning models, a city is a spreadsheet. One row per neighbourhood, with columns for population, income and number of shops. Cities don't really work like rows, though. A café does well partly because of the street it faces, the bus stop nearby and how many people pass through from other parts of town.
 
-There's a kind of AI built for connections, called a graph neural network. It learns from things and the links between them, a bit like getting to know someone through their friends as well as their CV.
+There's a kind of AI built for connections, called a graph neural network (GNN). It learns from things and the links between them, a bit like getting to know someone through their friends as well as their CV.
 
-The hard part has been getting messy city data into that shape. City2Graph, a free, open-source library from the University of Liverpool, tries to make it routine. Buildings, streets, bus timetables, bike-share stations and commuting flows go in, and a connected map that these AI tools can read comes out. Version 1.2.0 was released today.
+The interesting part isn't the GNN side. PyTorch Geometric, a popular toolkit for building them, already exists. It's the unglamorous step before that: deciding what a node is.
+
+In a city that's a real modelling choice. Is a building a node? A street segment? A bus stop? A zone? City2Graph, a free, open-source library from the University of Liverpool, answers: all of them, typed. Buildings are "place" nodes, streets are "movement" nodes, and the edges say how they relate: touched_to, faced_to, connected_to. Bus timetables, bike-share stations and commuting flows can join the same graph. Version 1.2.0 came out today.
+
+The closest analogy I can think of is tokenization. For language models, a lot of the outcome is fixed before training, when you decide how to cut text into pieces. For city graphs the equivalent is how you cut space into nodes and edges. Cut it badly and I don't think any architecture rescues you.
+
+So I think a library that makes those choices explicit and repeatable is worth more than yet another model.
 
 What we know: the code is public under a permissive BSD-3 licence, it's described in a peer-reviewed 2026 paper in Computers, Environment and Urban Systems, it reached a stable 1.0 in July 2026, and it has about 2,000 GitHub stars.
 
-What we don't know yet is whether graph-based AI gives better answers about cities than simpler methods for most real questions. The library builds the graphs. It doesn't show that the graphs help. It also isn't alone: tools like OSMnx (street networks) and Urbanity (from NUS) work in the same area, so this is part of a wider effort, not a sudden breakthrough.
+What we don't know yet is whether graph-based AI gives better answers about cities than simpler methods for most real questions. The library builds the graphs. It doesn't show that the graphs help. It also isn't alone: OSMnx (street networks) and Urbanity (from NUS) work in the same area, so this is part of a wider effort, not a sudden breakthrough.
 
-There's a quieter issue too. Somebody has to decide what counts as a connection. Is a house linked to the street it faces? To the nearest bus stop? To every home within 500 metres? Those choices shape what the model sees, long before anyone looks at its answers.
+And cutting space into nodes isn't only a technical choice. Is a house linked to the street it faces? To the nearest bus stop? To every home within 500 metres? Those decisions shape what the model sees, long before anyone looks at its answers.
 
 If city planning starts relying on models that see cities as networks, who gets to decide which connections count?
 
