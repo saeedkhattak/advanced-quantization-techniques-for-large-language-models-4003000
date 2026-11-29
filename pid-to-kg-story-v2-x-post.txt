@@ -1,0 +1,44 @@
+Giving AI The Context To Troubleshoot A Plant
+
+Ask an AI assistant why a reactor temperature keeps drifting and you'll get a sensible, generic answer. It can't be specific, because it has no idea how your plant is put together.
+
+That context mostly lives in one place: the P&IDs. Think of them as the plumbing and wiring plan of a plant, except the pipes carry acids and the wiring decides when a valve shuts. And most of them are PDFs. Plenty are scans of paper drawings.
+
+Scott Duncan has built an open-source Claude skill that turns those PDFs into a knowledge graph an AI assistant can use. It's called pid-to-kg, it's MIT licensed, and you run it in Claude Code.
+
+His argument is simple. People say AI can't troubleshoot process problems because it doesn't understand how their plant works. So give it a map of how the equipment connects, where each instrument sits, and how the control loops work.
+
+Take a continuous, heated, agitated tank. From the drawings, the graph is built to capture:
+
+• every feed and outlet line, with its size and line number (which usually carries the pipe spec)
+• the agitator and its drive, linked to the tank they sit on, plus the connections to the heating system
+• control valves, check valves and steam traps, in order along each flow path
+• temperature, flow and level transmitters, attached to the exact pipe segment or vessel they measure
+• the control loops drawn on the sheet, like a temperature controller moving a steam valve
+
+The interesting part is how it splits the job in two.
+
+Reading a P&ID needs judgement. Is that a check valve or a gate valve? Does this line cross that one or join it? Claude does that. It reads each sheet whole, then in small overlapping tiles, and records every item with a confidence level and the sheet it came from. If it can't read something, it says so instead of guessing.
+
+Everything else is bookkeeping, and Python scripts handle it the same way every time: preparing pages (scans are enlarged up to 2.5x and contrast-boosted), splitting pipes into segments, joining sheets through off-page connectors, building loops from ISA-5.1 tags, and checking the result. As the README puts it: "Claude reads the drawings; Python scripts do everything else."
+
+You get back:
+
+• summary.md, a plain overview of the plant to hand an LLM as context
+• graph.json, plus a DuckDB file you can query upstream and downstream
+• qa_report.md, listing every uncertain connection for a person to check
+• a DEXPI 2.0.1 XML export, the industry exchange format, only written if it passes the official schema
+
+No P&IDs of your own? His public chemical manufacturing datasets repo links to real drawing sets from permitted water treatment facilities, both digital and scanned, with the page numbers where the drawings are. Download one and try it.
+
+So how well does it work? Scott's view is that today's frontier models read P&ID symbols, tags and line connections with impressive accuracy. The changelog says it was tested on three real plants, two CAD sets and one scan. But no accuracy numbers are published yet, even though the repo ships a scorer for precision and recall. Some in the industry argue anything short of 100% is unacceptable for this kind of data.
+
+The project is honest about that. It's version 0.1.0, first committed in late October 2026. Logic that lives only in cause-and-effect charts isn't on the drawing, so it isn't captured. Poor scans lose small text. And the README says a qualified engineer must review the graph before it's used for design, HAZOP, LOPA or management of change. Since Claude reads the drawings, check your company's rules before using real plant documents.
+
+The useful next step would be publishing those scores on the public drawing sets, split by digital and scanned pages, next to plain Claude given the same PDF with no skill.
+
+It's not the first attempt at P&ID graphs. Research tools like pyDEXPI and ChatP&ID work from drawings that are already digital, and vendors sell AI digitization. This one is free, starts from a raw PDF, and anyone can read every step.
+
+If a general AI model can read engineering drawings this well with the right checklist around it, how many other industries are sitting on archives of PDFs that could become context?
+
+Links in reply 👇
