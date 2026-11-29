@@ -1,0 +1,184 @@
+=== 1. STORY ===
+
+Claude-BugHunter: 85 Skills That Teach Claude Code How Bug Hunters Work
+
+Most people who point an AI agent at a bug bounty target get the same thing back. A long list of "possible" issues, half of them out of scope, and a report no triager wants to read.
+
+Claude-BugHunter tries to fix that part. It's an open-source skill bundle for Claude Code, built by Sachin Sharma (ElementalSoul), and it's grown to over 28,000 GitHub stars since May.
+
+It's not a new model or a scanner. It's a folder of written know-how that Claude loads when the topic comes up.
+
+Inside, per the README:
+
+• 85 skills and 16 slash commands (/hunt, /recon, /report)
+• 58 "hunt" skills, one per bug class: XSS, SQLi, SSRF, IDOR, SSTI, XXE, CORS and more
+• 681 patterns taken from publicly disclosed reports, 433 of them individually cited
+• External red-team playbooks for M365/Entra, Okta, vCenter and SSL VPN appliances
+• Report templates for HackerOne, Bugcrowd, Intigriti and Immunefi
+
+The part worth pointing to is the triage gate. Before a finding becomes a report, the triage-validation skill asks seven questions. Can an attacker use this right now, step by step? Is the root cause in an in-scope asset? Is the impact on the program's accepted list? Is it a known-invalid class?
+
+If the answer needs you to go past your authorised scope, the rule in SECURITY.md is to downgrade the finding, not to "exploit further to prove it".
+
+For hunters: install it as a plugin with two commands inside Claude Code, or clone and run the install script. The cbh command-line tool is a separate pipx install.
+
+For builders: it's a good look at how far plain Markdown skills can go. Skills load by topic, so you don't call them by name. Most of it also works in OpenCode, Codex CLI and other agent tools, though the slash commands and the /hunt engine are Claude Code only.
+
+It builds on earlier work. Its starting point was shuvonsec/claude-bug-bounty (8 skills and the 16 commands are vendored from it). Trail of Bits' skills repo covers the audit and code-review side.
+
+Some caveats. There are no bounty totals or CVE counts in the README, and the demo transcript is labelled "illustrative". "Battle-tested" is the author's own word. SECURITY.md says post-exploitation is out of scope, yet the big bug-bounty skill still has some persistence and container-escape notes. And installing means running someone else's scripts and handing your agent 85 files of instructions, so read them first.
+
+Anthropic's own cyber safeguards still apply on top of all this. The README tells serious users to apply for Anthropic's Cyber Verification Program.
+
+The bigger point: a lot of the value in AI security work now lives in plain text files written by practitioners, not in the model.
+
+Links in reply 👇
+
+
+=== 2. KARPATHY STYLE ===
+
+Claude-BugHunter Is Mostly a Text File, and That's the Interesting Bit
+
+Been looking at Claude-BugHunter, a bug bounty skill bundle for Claude Code (28k+ stars since it went up in May).
+
+On the surface it's a big list: 85 skills, 16 slash commands, 681 patterns from disclosed reports across 24 vulnerability classes.
+
+The interesting part isn't the size. It's that nearly all of it is written methodology. Markdown that tells the agent how a careful hunter thinks, which it loads only when the topic is relevant.
+
+I think of it like giving a strong new hire the team wiki. The intelligence was already there. What was missing was taste: what counts as a real bug, what a triager will reject, when to stop.
+
+The clearest example is the 7-question triage gate. Can an attacker use this right now, as a real HTTP request? Is the root cause in scope? Is the impact on the program's accepted list? Is it already known behaviour? None of that is clever. It's just the stuff experienced people do without thinking, written down.
+
+There's also a rule I like a lot: if proving impact means leaving scope, the finding gets downgraded. The agent doesn't push further.
+
+Some honest notes. The README has no bounty or CVE numbers, the quickstart transcript is called illustrative, and "battle-tested" is the author's claim. The policy says no post-exploitation, but one large skill still carries a few persistence notes, so the docs and the content don't fully match yet. It also stands on shuvonsec/claude-bug-bounty, which it vendors and credits.
+
+What I'd actually want to see: the same model on the same in-scope targets, with and without the bundle, scored by how many reports a triager accepts. That number would tell us how much of this skill is in the text.
+
+Links in reply 👇
+
+
+=== 3. SIMON WILLISON STYLE ===
+
+Notes on Claude-BugHunter
+
+Claude-BugHunter is a skill bundle for Claude Code aimed at bug bounty hunting and external red-team work. The repo was created on 5 May 2026 and has 28,155 stars as of 29 Nov 2026.
+
+From the README, it's "a self-contained Claude skill bundle for bug hunting and external red-team work". The current count is 85 skills, 16 slash commands and "681 disclosed-report patterns (433 now individually cited & auditable) across 24 core vulnerability classes".
+
+Install is two commands inside Claude Code:
+
+/plugin marketplace add elementalsouls/Claude-BugHunter
+/plugin install claude-bughunter@elementalsouls
+
+Two features stood out.
+
+The triage-validation skill has a seven-question gate a finding must pass before it's written up. Q1 asks whether an attacker can use it right now, step by step. Q3 asks whether the root cause is in an in-scope asset. Q7 checks it against a "NEVER SUBMIT" list of known-invalid classes.
+
+The scope rule in SECURITY.md: if impact would require going beyond authorised scope, the gates default to "DOWNGRADE or CHAIN REQUIRED", never "exploit further to prove it". It closes with "stop and verify in writing before proceeding."
+
+Things to be careful about:
+
+• The README makes no claims about bounties paid or CVEs found. "Battle-tested" is the author's own description, and the quickstart transcript is marked as illustrative, not a recording.
+• SECURITY.md lists post-exploitation and persistence as excluded, but the large bug-bounty skill file still includes some persistence and container-escape material.
+• The last dated release in the changelog is 2.1 on 5 June 2026. Plenty has landed since under "Unreleased", and the repo was pushed to today.
+• Installing runs shell or PowerShell scripts and copies files into ~/.claude/. Skills are instructions your agent will follow, so read them like code.
+• Licensing is split: MIT for code, CC BY 4.0 for the written content.
+
+Lineage is credited openly. The initial release vendored its foundation from shuvonsec/claude-bug-bounty, and the README lists trailofbits/skills and trilwu/secskills as inspiration.
+
+Links in reply 👇
+
+
+=== 4. SWYX STYLE ===
+
+Security Skills Are Becoming Their Own Category
+
+There's now a clear category forming: skill bundles that turn a general coding agent into a specialist security tool. Claude-BugHunter is the one with the momentum, at over 28,000 stars since May.
+
+Quick map of who's doing what:
+
+• shuvonsec/claude-bug-bounty: the earlier bug bounty plugin, and the base Claude-BugHunter vendored from
+• trailofbits/skills: audit and code-review skills from a security firm, closer to appsec than live hunting
+• trilwu/secskills: another security skills set, credited as inspiration
+• Claude-BugHunter: the widest of the group, with 85 skills, 16 commands, 681 disclosed-report patterns, plus enterprise red-team playbooks (Entra, Okta, vCenter, SSL VPNs) and a HackerOne MCP
+
+Where it fits: it covers the whole loop of recon, hunting by bug class, triage, then a platform-ready report. The triage step is the selling point. A seven-question gate checks scope, accepted impact and known-invalid classes before anything gets written.
+
+It's also portable. Skills work in OpenCode, Codex CLI and others. The slash commands and /hunt engine stay Claude Code only.
+
+Meanwhile the platform layer is moving too. Anthropic runs real-time cyber safeguards, and in October expanded its Cyber Verification Program into tiers that include red-team access for authorised testers. The README tells users to apply.
+
+Worth knowing before you get excited: no bounty or CVE results are claimed, the demo is illustrative, and it says post-exploitation is out of scope while one skill still has some of it.
+
+My take: the model is turning into the commodity here. The moat in AI security tooling is curated practitioner knowledge plus the right to use it, and that second part runs through vendor verification programs.
+
+Links in reply 👇
+
+
+=== 5. HAMEL HUSAIN STYLE ===
+
+Claude-BugHunter Is Methodology, Not Magic. Measure It.
+
+Claude-BugHunter has 28k+ stars and 85 skills. That tells you people want it. It doesn't tell you it makes Claude find more valid bugs.
+
+What it gives you:
+
+• Written methodology per bug class (58 hunt skills: XSS, SSRF, IDOR, SSTI and others)
+• 681 patterns from publicly disclosed reports, 433 cited individually
+• A seven-question triage gate: exploitable now, in scope, accepted impact, not already known, provable, not a known-invalid class
+• Report templates for HackerOne, Bugcrowd, Intigriti and Immunefi
+
+What it doesn't give you:
+
+• Any evidence of results. No acceptance rate, no bounties, no CVEs in the README. The quickstart transcript is labelled illustrative.
+• A guarantee the docs match the content. SECURITY.md excludes post-exploitation, and the main bug-bounty skill still has some.
+• Safety from your own install. It runs scripts and loads 85 instruction files into your agent.
+
+The triage gate is the most trustworthy part, because it's a checklist humans already use. But a checklist in a prompt still needs checking.
+
+If you're going to use it, here's a simple way to find out if it helps:
+
+1. Pick targets you're authorised on: your own apps or labs like OWASP Juice Shop and DVWA, which the README itself mentions.
+2. Run plain Claude Code first. Save every finding as a baseline.
+3. Install the bundle and run the same targets with the same prompts.
+4. Score both runs by hand: valid, out of scope, duplicate, noise.
+5. Read the traces. Which skill loaded, and did the gate actually reject anything?
+
+If the noise rate doesn't drop, the stars don't matter.
+
+Links in reply 👇
+
+
+=== 6. ETHAN MOLLICK STYLE ===
+
+What Happens When You Give an AI the Bug Hunter's Notebook?
+
+Companies pay outside researchers to find security holes in their software. It's called bug bounty hunting, and the hard part isn't finding something odd. It's knowing which odd things are real, allowed, and worth reporting.
+
+A project called Claude-BugHunter tries to teach that judgement to an AI. It's free, open source, and has collected more than 28,000 stars on GitHub since May.
+
+Think of it as the notebook a senior hunter would hand a junior one. It holds 85 short guides that Claude Code reads when they're relevant. There's one for each type of flaw, plus lessons drawn from 681 publicly disclosed reports, plus templates for writing the report up.
+
+The most useful piece may be a seven-question checklist. Before anything gets reported, the AI has to ask itself things like: could an attacker really use this right now? Is this part of the system I'm actually allowed to test? Has the company already said this kind of issue doesn't count?
+
+There's a good case for this. A lot of what makes experts good is knowing what not to bother with, and that knowledge can be written down.
+
+There's also a case for caution. The project shares no results: no bounties, no confirmed vulnerabilities, and its demo is labelled illustrative. Its own policy says it excludes deeper attack steps, yet some of that material is still in one of the guides. And the AI company sits in the middle too. Anthropic blocks some cyber requests automatically and runs a verification program for professionals, which this project tells users to join.
+
+What we know is that people want this badly. What we don't know yet is whether it makes the AI more accurate, or just more confident.
+
+So if expert judgement can be packaged in a few dozen text files, who should get to install it?
+
+Links in reply 👇
+
+
+=== FIRST REPLY (links) ===
+
+Repo: https://github.com/elementalsouls/Claude-BugHunter
+Docs site: https://elementalsouls.github.io/Claude-BugHunter/
+Earlier project it builds on: https://github.com/shuvonsec/claude-bug-bounty
+Trail of Bits skills: https://github.com/trailofbits/skills
+Claude Code skills docs: https://docs.claude.com/en/docs/claude-code/skills
+Anthropic cyber safeguards: https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude
+Cyber Verification Program: https://claude.com/form/cyber-use-case
