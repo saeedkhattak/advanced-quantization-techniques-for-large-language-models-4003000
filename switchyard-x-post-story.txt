@@ -10,9 +10,18 @@ NVIDIA's NeMo Switchyard is built around that gap. It's open source (Apache 2.0,
 
 Think of a senior engineer pairing with a junior. The senior doesn't type every line. They lean in when the tests go red and sit back once things are flowing again.
 
-Switchyard's default router works roughly like that. It watches the agent's recent tool results. Errors, repeated failures or the agent spinning without reading or writing anything bring in the stronger model. A stretch of clean edits hands the work back to the cheaper one. In a run like the one above, the idea is that the big model gets called around step 140, not for every file it opens.
+That's roughly how its default router works. It reads the agent's recent tool results. Errors, repeated failures or the agent going in circles bring in the stronger model. A run of clean edits lets the cheaper one carry on.
 
-Routing itself isn't new. RouteLLM from LMSYS (2024) trained routers to send each query to a strong or a weak model. vLLM Semantic Router routes on signals in each request inside the serving layer, and NotDiamond sells routing as a service. What Switchyard adds is that it sits inside the agent's loop and watches how the run is going, so it can change its mind halfway through a task.
+In a run like the one above, the idea is that the big model gets called around step 140, not for every file the agent opens.
+
+Next to other routers, it sits like this:
+
+• RouteLLM (LMSYS, 2024): routers trained on preference data, strong vs weak model, one query at a time
+• vLLM Semantic Router: routes on signals in each request, built into the serving layer, v0.1 in January 2026
+• NotDiamond: a commercial router service
+• Switchyard: lives inside the agent harness and watches how the run is going
+
+That last part is the new bit.
 
 The results so far come from the team's own tests on coding tasks, with two GPT-6 models: a larger one called Astra and a cheaper one called Luna.
 
