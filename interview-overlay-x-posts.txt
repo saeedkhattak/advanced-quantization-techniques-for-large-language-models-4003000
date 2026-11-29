@@ -1,0 +1,155 @@
+=== 1. STORY ===
+
+The Interview Tool That Isn't There
+
+Picture a Zoom interview. The interviewer asks, "Tell me about a time you disagreed with your manager." The candidate pauses, glances slightly to the left, and gives a clean STAR answer that mentions a project from their CV.
+
+The README for a GitHub repo called "Final Round AI Desktop" (it borrows the name of a real paid product, but it isn't from that company) describes exactly how that's meant to happen. It calls it coaching. Read the features in order and it's a pipeline for live answers nobody else can see.
+
+Step one, it listens. It sets up two virtual audio devices, one for the interviewer's voice and one for yours, and transcribes both locally with a Whisper model. The README says each sentence reaches the "coaching layer" within about a second.
+
+Step two, it answers. It spots where the question ends, works out whether it's behavioural, technical or a case study, and asks a language model for bullet points. It blends in your job description and CV, so the answer "references your actual experience rather than generic advice". The bullets stream in, so the first one shows while you're still saying "great question".
+
+Step three, it hides. The overlay uses a real Windows call, SetWindowDisplayAffinity with WDA_EXCLUDEFROMCAPTURE (supported since Windows 10 version 2004). It tells capture software to leave the window out. Share your screen and the interviewer sees your code, not the panel next to it.
+
+There's also a side drawer with "syntax references, system-design patterns, and complexity notes" for coding screens, and a global hotkey to hide it all without clicking away from the call.
+
+None of that is preparation. It's someone else answering, read out in your voice.
+
+Now the twist: the repo doesn't contain any of it. No code, no build, no release. It's a README, three images and a web page. The "PowerShell Setup" button goes to a GitHub Pages site whose real content is encrypted, and once decoded it's a fake download countdown that redirects to an outside domain. An hourly GitHub Action makes junk commits ("fix update", "sync patch") so it looks maintained. The "184K users" badge is a static image.
+
+So the people it targets are the ones who'd want an invisible answer machine for an interview. They're also the least likely to report being scammed.
+
+For candidates: the category is real. Paid tools with "stealth" modes exist, and some employers say outright that using AI in an interview can get you disqualified. But anything that asks you to paste a PowerShell command from a random repo is a bigger risk than failing the interview.
+
+For interviewers: screen-share proctoring doesn't catch this. Several big firms have brought back in-person rounds. Formats where you dig into the why (system design, "walk me through what you'd change") are much harder to read off a panel.
+
+The scariest feature in the README is the one that doesn't exist: the trust that made someone click.
+
+Links in reply 👇
+
+
+=== 2. KARPATHY STYLE ===
+
+Read the "Final Round AI Desktop" README as a system diagram instead of a feature list and it gets clearer.
+
+audio in (two virtual devices: their voice, your voice)
+local Whisper transcription, about 1s per utterance
+question-boundary detection and classification (behavioural / technical / case)
+LLM call with your CV and the job description in the prompt
+streaming bullets into a window excluded from screen capture
+
+Every stage is ordinary. Whisper is off the shelf. Classify-then-prompt is a weekend project. The capture exclusion is one documented Windows flag, WDA_EXCLUDEFROMCAPTURE, there since Windows 10 version 2004. What's interesting is what the stages add up to: a loop that turns the interviewer's question into your answer in about two seconds, and keeps the loop out of the shared screen.
+
+The README calls this coaching. I think that's the wrong word. Coaching happens before the call and changes what's in your head. This happens during the call and replaces it. Think of a prompter in a theatre, except the audience is the one you're auditioning for.
+
+A practical point: this particular repo doesn't implement any of it. There's no source, only a README and a GitHub Pages site with an encrypted payload. Decoded, it's a fake countdown that redirects to an outside download. An hourly Action fakes commit activity. The architecture description is very likely AI-written bait, and it's coherent because the real version is easy to build.
+
+That's the uncomfortable bit imo. The real products in this category exist and some advertise stealth modes. The scam works because the description is believable.
+
+What I'd want to see from the hiring side: fewer questions with one right answer and more follow-ups that need the candidate's own model of the problem. "Why that and not this?" is about the only thing a two-second pipeline does badly.
+
+Links in reply 👇
+
+
+=== 3. SIMON WILLISON STYLE ===
+
+Notes on "Final Round AI Desktop", a GitHub repo that describes an interview "coaching" app. Short version: the description is a real-time answer feed for live interviews, and the repo itself is a malware lure with no app in it.
+
+What the README says it does, in its own words:
+
+"Renders coaching suggestions on a dedicated always-on-top surface that is excluded from common screen-capture pipelines, so the panel stays visible to you and absent from shared meeting feeds."
+
+"The engine detects question boundaries, classifies the question type (behavioral, technical, or case study), and requests a structured answer from the configured language model."
+
+"Responses arrive as concise bullet points rather than prose, so they can be read at a glance while speaking."
+
+That last line is the giveaway. Coaching isn't designed to be read while you speak.
+
+The one technically interesting detail is real. Windows has SetWindowDisplayAffinity, and since Windows 10 version 2004 the WDA_EXCLUDEFROMCAPTURE value tells capture tools to omit a window. The README's "Windows 10 (build 19041)" minimum matches that version, which suggests whoever wrote it knew the API.
+
+Things to be careful about:
+
+• There's no code. The repo is a README, a LICENSE, three images and an index.html.
+• The install button goes to the repo's GitHub Pages site. Its content is encrypted in the page (reversed, rot13, base64, XOR). Decoded, it shows a 3 to 5 second countdown and then redirects to an outside domain. A code comment says the link is kept out of the page on purpose.
+• A workflow commits to a junk file every hour with random two-word messages, so the repo always looks recently updated.
+• The "184K users" badge links nowhere. The README gives the license as BSL-1.0 in one place and MIT in another.
+• The name borrows a real paid product, Final Round AI. The account behind the repo isn't the company's.
+
+This fits a pattern security researchers have been reporting all year: fake GitHub repos posing as AI tools, often with a PowerShell step, used to spread infostealers.
+
+Links in reply 👇
+
+
+=== 4. SWYX STYLE ===
+
+There's now a whole category of "interview copilot": software that listens to a live interview and feeds you answers. The marketing says coaching. What it's built for is reading answers off a hidden screen.
+
+Who's in it, roughly:
+
+• Interview Coder: the coding-screen one that made this a headline
+• Cluely: the same idea widened to "any meeting", which removed the interview-cheating language from its site in mid-2025
+• Final Round AI: a mainstream prep platform whose paid live copilot includes a "Stealth Mode", per its own August 2026 blog
+• A long tail of clones, and now fake clones
+
+The "Final Round AI Desktop" repo on GitHub is in the last group. Its README is a tidy spec of the category: two virtual audio devices, local Whisper, question classification, CV-aware LLM answers, and an overlay hidden with Windows' WDA_EXCLUDEFROMCAPTURE flag. But there's no code. The setup button goes to an encrypted GitHub Pages site that redirects to an outside download, and an hourly bot fakes the commit history. It isn't from the real company.
+
+That's what happens when a category's main promise is "nobody can see this". The users are self-selected to not ask questions, and that makes them perfect targets for malware.
+
+The hiring side is answering with format, not detection. Several big firms have brought back in-person rounds, and Amazon reportedly tells recruiters AI use can disqualify a candidate. A few, like Meta and Canva, went the other way and allow AI in some interviews.
+
+My read: invisible copilots don't end remote interviews, they end the kind of remote interview a two-second pipeline can pass. Questions with one right answer are on the way out.
+
+Links in reply 👇
+
+
+=== 5. HAMEL HUSAIN STYLE ===
+
+People keep sharing the "Final Round AI Desktop" repo as an interview prep tool. Look at what it says it does during a live call and it isn't prep.
+
+What it says it gives you:
+
+• A transcript of the interviewer's question about a second after they finish
+• Bullet-point answers from an LLM, pre-filled with your CV and the job description
+• STAR templates that "populate automatically" on behavioural questions
+• A drawer of syntax and system-design notes for coding screens
+• All of it in a window Windows leaves out of screen capture (WDA_EXCLUDEFROMCAPTURE, a real API)
+
+What it doesn't give you:
+
+• Any code. There's no source and no release, just a README and a GitHub Pages site.
+• Safety. That site's content is encrypted and, decoded, redirects to an outside download after a fake countdown. A bot fakes hourly commits.
+• The thing interviews actually test. It answers the first question. It doesn't help with the follow-up that asks why.
+
+Even the real tools in this category have the same weak spot. A pipeline that reads from a transcript is tuned to a single prompt, and good interviews are multi-turn.
+
+If you hire, here's a cheap way to check your own process:
+
+1. Write down your five most common interview questions.
+2. Paste each one into a chatbot with a sample CV and see if the answer would pass your rubric.
+3. Any that pass, add two follow-ups that need the candidate's own reasoning ("what would break first?", "what did you get wrong?").
+4. Score the follow-ups, not the first answer.
+5. Re-check every few months, because the models keep improving.
+
+If you're a candidate, the advice is short: don't paste PowerShell from a repo with no code.
+
+Links in reply 👇
+
+
+=== 6. ETHAN MOLLICK STYLE ===
+
+What is a job interview actually measuring once a hidden window can answer for you?
+
+A GitHub repo called "Final Round AI Desktop" makes the question concrete. Its README describes software that listens to the interviewer, transcribes the question in about a second, and shows bullet-point answers based on your own CV. It shows them in a window the screen share can't see. That last part uses a real Windows feature built so apps could keep sensitive windows out of screenshots.
+
+The README calls it coaching. An everyday comparison helps. A driving instructor before your test is coaching. An instructor in the passenger seat whispering every turn during the test is something else.
+
+The twist: the repo is fake. There's no program in it. The setup button leads to a hidden redirect to an outside download, and an automated bot makes it look active. Security researchers have reported thousands of fake GitHub repos posing as AI tools this year, many used to spread password-stealing malware. This one picks a very particular target: people who want help they can hide.
+
+On the bigger trend, we know less than the headlines suggest. Many cheating statistics come from companies that sell detection tools, so they have a reason to find a lot of it. What's clearer is how employers are behaving. Some big firms have brought back in-person rounds. Some say AI use can disqualify you. A few, like Meta and Canva, are trying the opposite and letting candidates use AI openly.
+
+Both responses admit the same thing. The old remote interview, one question and one answer, doesn't measure what it used to.
+
+So, if an AI can give the first answer, should interviews be about what comes after it?
+
+Links in reply 👇
