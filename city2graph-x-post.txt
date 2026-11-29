@@ -1,0 +1,191 @@
+=== 1. STORY ===
+Turning a City Into a Graph a Neural Network Can Read
+
+Say you want a model to understand a neighbourhood. Not one street, the whole thing: the buildings, the roads they face, the bus stops, how many people travel from one zone to another.
+
+The data mostly exists. OpenStreetMap has streets and building footprints. Transit agencies publish GTFS timetables. Cities publish origin-destination counts.
+
+None of it arrives as a graph, though. You get GeoDataFrames, ZIP files and matrices, and each one needs its own glue code before a graph neural network can use it.
+
+City2Graph is an open-source Python library from the Geographic Data Science Lab at the University of Liverpool, and that glue code is its whole job.
+
+Here's roughly how it works:
+
+• Buildings and streets become nodes. Two buildings touching get one edge type, a building facing a street gets another, streets meeting streets get a third.
+• Transit feeds (GTFS) become stop-to-stop graphs, and bike-share feeds (GBFS) load too.
+• Origin-destination tables become weighted graphs of flows.
+• Points can be linked by nearest neighbours, Delaunay triangles or shared borders, using straight-line, Manhattan or along-the-road distance.
+• All of it can live in one graph with several node and edge types, which converts to PyTorch Geometric HeteroData and back again.
+
+That "and back again" is useful. You go from GeoPandas to PyG to train, then return to GeoPandas with the geometry attached so you can map the predictions.
+
+Version 1.2.0 came out today (29 Nov 2026). It adds network_costs() for shortest-path travel costs between origins and destinations, reads one-way streets and speed limits from Overture Maps, and can fill gaps in transit timetables by interpolation. The changelog says searches from many origins got faster, but it doesn't give numbers.
+
+For users (planners, researchers): pip install city2graph gets you the core without PyTorch. BSD-3 licence, Python 3.12 or newer.
+
+For builders: the PyG extras pin PyTorch 2.15 on CPU. The README is upfront that PyG's own support matrix only lists PyTorch up to 2.12, so PyG's optional binary extensions aren't guaranteed.
+
+It builds on older tools rather than replacing them. OSMnx has turned OSM streets into NetworkX graphs for years. momepy does urban morphology, and City2Graph uses its tessellation under the hood. Urbanity, from NUS in 2023, also builds OSM networks and exports them to PyG and DGL. What City2Graph adds is many kinds of urban data mixed in one typed graph.
+
+One caveat is age. The stable 1.0 only arrived in July 2026, so the API is young, even though it now follows semantic versioning. The synthetic GTFS generator added in 1.1.0 fills in estimates and warns you when it does. And the README asks anyone using it in research or software to cite the 2026 paper in Computers, Environment and Urban Systems.
+
+2,064 GitHub stars as of today.
+
+Cities have always been networks. Their data just hasn't been stored like one.
+
+Links in reply 👇
+
+
+=== 2. KARPATHY STYLE ===
+City2Graph and the Part of Urban AI Nobody Talks About
+
+City2Graph 1.2.0 came out today. It's a Python library that turns city data into graphs for graph neural networks.
+
+The interesting part isn't the GNN side. PyTorch Geometric already exists. It's the unglamorous step before that: deciding what a node is.
+
+In a city that's a real modelling choice. Is a building a node? A street segment? A bus stop? A zone? City2Graph's answer is all of them, typed. Buildings are "place" nodes, streets are "movement" nodes, and the edges say how they relate: touched_to, faced_to, connected_to.
+
+The closest analogy I can think of is tokenization. For language models, a lot of the outcome is fixed before training, when you decide how to cut text into pieces. For city graphs the equivalent is how you cut space into nodes and edges. Cut it badly and I don't think any architecture rescues you.
+
+So I think a library that makes those choices explicit and repeatable is worth more than yet another model.
+
+Concretely, it handles:
+
+• buildings and streets from OpenStreetMap or Overture Maps into morphology graphs
+• GTFS transit and GBFS bike-share feeds into stop-to-stop graphs
+• origin-destination matrices into weighted flow graphs
+• kNN, Delaunay, contiguity and other proximity graphs, with straight-line or road-network distance
+• conversion between GeoPandas, NetworkX and PyG (Data and HeteroData), in both directions
+
+The two-way conversion is underrated imo. You train on tensors and come back with geometry, so you can look at predictions on an actual map.
+
+New in 1.2.0: shortest-path origin-destination cost matrices, one-way streets and speed limits from Overture, and interpolation for missing timetable times.
+
+It sits next to OSMnx (streets into NetworkX), momepy (morphology, which it uses for tessellation) and Urbanity (OSM networks with PyG and DGL export, 2023). The difference is mixing data types in one typed graph.
+
+Worth keeping in mind: stable 1.0 only landed in July 2026. The 1.2.0 changelog says multi-origin network searches are faster but gives no figures. And the PyG extras pin PyTorch 2.15 while PyG's published matrix stops at 2.12.
+
+What I'd actually like to see is one prediction task on one city, run with different node definitions (buildings vs street segments vs tessellation cells), and how far the results move. That would show how much of urban GNN work is really representation.
+
+Links in reply 👇
+
+
+=== 3. SIMON WILLISON STYLE ===
+City2Graph 1.2.0: Notes on a Library That Turns City Data Into Graphs
+
+City2Graph is a BSD-3 licensed Python library from the Geographic Data Science Lab at the University of Liverpool. Version 1.2.0 went up on PyPI today, 29 November 2026.
+
+The README describes it as a library that "turns buildings, streets, public transport feeds, origin–destination matrices, zones, and points of interest into spatial and heterogeneous graphs". It connects GeoPandas, NetworkX and PyTorch Geometric.
+
+pip install city2graph gives you the core. PyTorch is an extra: city2graph[cpu], or cu126, cu128, cu130 or cu132 for CUDA. It supports Python 3.12 to 3.14.
+
+Two features are worth a closer look.
+
+The morphology graph. Buildings (or tessellation cells) become "place" nodes and street segments become "movement" nodes. Three edge types join them: touched_to between places, connected_to between streets, and faced_to from a place to the street it fronts. That maps straight onto PyG's HeteroData.
+
+The synthetic GTFS generator, added in 1.1.0. You can build a transit feed from route and stop tables, or from OpenStreetMap public transport relations. Anything it has to estimate raises a GTFSGenerationWarning, and get_gtfs_summary() lists the assumptions. Generated data that tells you it's generated is a good pattern.
+
+What the 1.2.0 changelog adds:
+
+• network_costs() and network_cost_matrix() for shortest-path OD costs, as a labelled DataFrame or a SciPy sparse matrix
+• one-way handling and a max_speed_kph column from Overture road segments
+• interpolate_stop_times=True for missing GTFS stop times
+• faster multi-origin network searches using a SciPy sparse matrix (the changelog says results are unchanged, and gives no timings)
+
+Things to be careful about:
+
+• The PyG extras pin PyTorch 2.15.0. The README notes that PyG 2.8's published matrix lists PyTorch through 2.12, and that its CPU testing "does not establish compatibility for optional PyG binary extensions".
+• conda-forge builds exist, but the README says PyTorch and PyG no longer officially support conda.
+• 1.0.0 came out on 31 July 2026. It removed deprecated functions and changed the default extent_buffer from 50 to 100, so older tutorials may not match current output.
+• The README asks that any use in research or software cite the 2026 paper in Computers, Environment and Urban Systems.
+
+Also of note: the contributing guide says autonomous or unreviewed AI-agent pull requests aren't accepted. Every PR needs a human who has checked the changes and run the full local checks.
+
+Related tools: OSMnx, momepy (used for tessellation), Urbanity, PyTorch Geometric.
+
+The repo has 2,064 stars and 217 forks as of today.
+
+Links in reply 👇
+
+
+=== 4. SWYX STYLE ===
+Cities Are Getting a Proper Graph Layer
+
+In a lot of applied ML, the model is no longer the hard part. Turning raw data into the right structure is. Geospatial AI is heading the same way, and City2Graph 1.2.0, out today, is a good example of that layer for cities.
+
+Who does what, one line each:
+
+• OSMnx: OpenStreetMap streets into NetworkX graphs, the long-standing default (MIT, about 5.9k stars)
+• momepy: urban morphology measures and tessellation (BSD-3)
+• Urbanity (NUS, 2023): OSM networks enriched with indicators, with export to PyG and DGL (MIT)
+• PyTorch Geometric: the GNN framework most of this feeds into (about 24k stars)
+• City2Graph: typed graphs that mix buildings, streets, transit, bike-share and OD flows, converting between GeoPandas, NetworkX and PyG in both directions
+
+City2Graph's bet is on heterogeneous graphs. A building, a street, a bus stop and a zone each get their own node type, with typed edges between them, plus metapaths that build new relations across types.
+
+It's moving fast. First PyPI release in July 2025. Stable 1.0 on 31 July 2026. 1.1 on 8 November added synthetic GTFS feeds from tables or OSM. 1.2 today adds shortest-path OD cost matrices, one-way roads and speed limits from Overture Maps, and gap-filling for transit timetables.
+
+There's an academic paper behind it, published in 2026 in Computers, Environment and Urban Systems by the Liverpool team. BSD-3, 2,064 GitHub stars as of today.
+
+Caveats: the API has been stable for four months, not years. The PyTorch pin (2.15) runs ahead of PyG's published support matrix (up to 2.12). The 1.2 speed improvements come without numbers.
+
+My read: the next gains in urban AI will come less from new architectures and more from whoever has the cleanest typed graph of a city. Libraries like this are where that gets standardised.
+
+Links in reply 👇
+
+
+=== 5. HAMEL HUSAIN STYLE ===
+Before You Train a GNN on City Data
+
+City2Graph 1.2.0 came out today. It converts urban data into graphs for PyTorch Geometric. Useful, but be clear about which part of your problem it actually solves.
+
+What it gives you:
+
+• Graph building from buildings, streets (OSM or Overture), GTFS transit, GBFS bike-share and OD matrices
+• Proximity graphs (kNN, Delaunay, Gabriel, Waxman, contiguity) using Euclidean, Manhattan or network distance
+• Heterogeneous graphs with typed nodes and edges, plus metapaths
+• Conversion between GeoDataFrames, NetworkX and PyG Data/HeteroData, both ways
+• New in 1.2.0: shortest-path OD cost matrices, directed roads with speed limits, interpolated stop times
+
+What it doesn't give you:
+
+• A model, a training loop or any evaluation
+• Evidence that a GNN beats a simpler baseline on your task
+• Guaranteed support for PyG's binary extensions (the extras pin PyTorch 2.15, PyG's matrix lists up to 2.12)
+• Numbers for the 1.2.0 speed-ups mentioned in the changelog
+
+Every graph is a stack of modelling decisions. Network distance or straight-line? k of 5 or 10? Buildings or tessellation cells as place nodes? Each one changes your results. The library makes them cheap to change, which is good, and also makes it easy to tune your way into a nice-looking result.
+
+If you use it, a short recipe:
+
+• Step 1: write down a few dozen places where you know the right answer (a land-use label, a ridership count) before building any graph.
+• Step 2: run a non-graph baseline first, e.g. gradient boosting on node features alone.
+• Step 3: build two or three graph variants (different k, different distance) and test them against the baseline on the same held-out places.
+• Step 4: bring predictions back with pyg_to_gdf() and map the errors. Read the failures street by street.
+• Step 5: keep the graph only if it beats the baseline in ways you can explain.
+
+Context: BSD-3, Python 3.12+, stable since 1.0 in July 2026, with a 2026 paper in Computers, Environment and Urban Systems that the authors ask you to cite.
+
+Links in reply 👇
+
+
+=== 6. ETHAN MOLLICK STYLE ===
+Can AI Understand a City?
+
+To most machine-learning models, a city is a spreadsheet. One row per neighbourhood, with columns for population, income and number of shops.
+
+Cities don't really work like rows, though. A café does well partly because of the street it faces, the bus stop nearby and how many people pass through from other parts of town.
+
+There's a kind of AI built for connections, called a graph neural network. It learns from things and the links between them, a bit like getting to know someone through their friends as well as their CV.
+
+The hard part has been getting messy city data into that shape. City2Graph, a free, open-source library from the University of Liverpool, tries to make it routine. Buildings, streets, bus timetables, bike-share stations and commuting flows go in, and a connected map that these AI tools can read comes out. Version 1.2.0 was released today.
+
+What we know: the code is public under a permissive BSD-3 licence, it's described in a peer-reviewed 2026 paper in Computers, Environment and Urban Systems, it reached a stable 1.0 in July 2026, and it has about 2,000 GitHub stars.
+
+What we don't know yet is whether graph-based AI gives better answers about cities than simpler methods for most real questions. The library builds the graphs. It doesn't show that the graphs help. It also isn't alone: tools like OSMnx (street networks) and Urbanity (from NUS) work in the same area, so this is part of a wider effort, not a sudden breakthrough.
+
+There's a quieter issue too. Somebody has to decide what counts as a connection. Is a house linked to the street it faces? To the nearest bus stop? To every home within 500 metres? Those choices shape what the model sees, long before anyone looks at its answers.
+
+If city planning starts relying on models that see cities as networks, who gets to decide which connections count?
+
+Links in reply 👇
