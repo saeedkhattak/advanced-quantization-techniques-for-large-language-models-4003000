@@ -1,0 +1,51 @@
+Birmingham Budgeted £20M for Oracle. The Bill Is Now £128M.
+
+In 2019, Birmingham City Council faced a choice most long-time SAP customers hit eventually.
+
+Its old SAP system, run by Capita, cost about £5.1M a year. It could move up to SAP's newer S/4HANA, or switch vendor. On advice from Socitm Advisory, it chose Oracle Fusion Cloud for finance, HR and payroll.
+
+The 2019 business case said £19.96M, plus £27M of savings by 2031.
+
+Papers to the council's audit committee this month put spending at £128.1M, from 2018-19 to the end of this financial year. That covers the first rollout and a complete rebuild. The funding allocation has reached £157M, and in January the forecast to 2027/28 was £144.4M. So £128M is a running total, not the final bill.
+
+The licence isn't where the money went. It went on the things around the software.
+
+The plan quietly flipped
+
+The council meant to adopt Oracle's standard processes and retrain staff. Officers drifted the other way and customised Oracle to fit how the council already worked. Its own 2024 report said that shift "severely impacted" the rollout. One custom piece was a bank reconciliation design that didn't work properly.
+
+Bad data went in
+
+In the council's words, a major failing was "a poor quality of data uploaded into the new solution". After go-live in April 2022 it couldn't see its own cash position or produce auditable accounts, and spent more than £5M on manual workarounds for jobs the system was bought to do.
+
+Nobody inside held the wheel
+
+Grant Thornton's 2025 public interest report found "fundamental weaknesses" in governance that were "never effectively remedied". Officers' understanding was "limited", so they leaned on outside partners (the contract went to Insight Direct, with Evosys, now part of Mastek, implementing) to design the system and run the programme. Little independent assurance, an "optimism bias", a habit of reporting good news. Go-live was approved with known design flaws.
+
+Then the lock-in
+
+In 2024 the council looked at going back to SAP. Its finding: that would take about as much effort as re-implementing Oracle. Once your processes, data and staff training are poured into one platform, leaving costs roughly what starting again costs. So it rebuilt on Oracle, this time sticking to standard processes.
+
+What 2026 looked like
+
+In January the relaunch slipped from April because staff needed more time to adapt to Oracle's standard processes. The council said getting payroll data right was "one of the main reasons". Grant Thornton told the audit committee the process for making finance data ready for migration was "not well-established", and members asked about a 5% chance the project could be abandoned.
+
+It went live on 18 August 2026, phased over three weeks. The government-appointed commissioners say it fixed the main technology, process, control and governance weaknesses. The programme reports no priority-one issues. The auditor says it looks better managed than 2022.
+
+Two caveats.
+
+A working system doesn't clean old books. Grant Thornton expects disclaimed audit opinions for 2025/26, 2026/27 and 2027/28 because of historic data. A clean opinion isn't expected before 2028/29, about a decade after the programme started.
+
+And Oracle didn't bankrupt Birmingham on its own. The September 2023 section 114 notice was driven mainly by equal pay claims estimated at £650M to £760M. Grant Thornton called the Oracle failure a contributory factor, not the fundamental one. What it did was leave the council unable to see its own money in the middle of a crisis. (The council says it came out from under the section 114 notice in February 2026.)
+
+If you're buying an ERP:
+
+• Decide adopt or adapt before you sign, and write down who can change it
+• Budget for data cleansing as its own workstream, not a migration task
+• Keep enough people in-house to challenge your integrator
+• Get independent assurance on the go-live decision, because nobody audits it by default
+• Price the exit on day one, because later it can cost as much as a rebuild
+
+The software was the cheap part. The expensive part was everything Birmingham didn't know about its own processes and data.
+
+Links in reply 👇
