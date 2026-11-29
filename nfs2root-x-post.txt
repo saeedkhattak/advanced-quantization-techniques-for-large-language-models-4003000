@@ -1,0 +1,31 @@
+A Remote Root Bug Sat in Linux's NFS Server for 12 Years. This Is the Code Path.
+
+CVE-2026-99362, nicknamed NFS2ROOT, is a heap overflow in nfsd, the NFS server built into the Linux kernel. The kernel's CVE team scores it 9.8. It came in with Linux 3.16 in 2014 and was fixed this month.
+
+Most coverage stops at "patch now". The kernel's own CVE notice explains how it works, and it's worth reading slowly.
+
+An NFSv4.1 client opens a session before doing anything else. While it does that, it can ask the server to keep a very small reply cache for each slot. The protocol allows this. Ask for the minimum and nfsd gives every slot a cache buffer of zero bytes.
+
+Every request after that starts with a SEQUENCE operation. nfsd4_sequence() shrinks the reply buffer to that cache limit before it accepts the slot.
+
+Now the trick. Each COMPOUND request carries a free-text tag, and the server copies it back into the reply. Make the tag just long enough that the shrunken buffer holds the SEQUENCE opcode but not the status word after it.
+
+The encoder runs out of room and returns quietly. The status stays "OK". The reply cache then copies the whole reply, headers and tag included, into the zero-length slot. The kernel's own KASAN trace shows an 80-byte write past the end, and most of those bytes come from the attacker's tag.
+
+Reports describe it as pre-authentication: you need to reach TCP port 2049 on a server with NFSv4.1 or 4.2 enabled, which is the default once nfsd runs.
+
+So why did it survive 12 years?
+
+The trigger needs three choices no normal client makes together: the smallest legal cache size, a tag of one exact length, and a request to cache the reply. Each step is legal on its own. Tests built from real client traffic never get there.
+
+The failure is silent, too. "The encoder ran out of space" and "SEQUENCE succeeded" look the same to the cache code, because it only reads the status field.
+
+And it lives in protocol bookkeeping: sessions, slots and reply caching, all before any file is touched. It's network-facing kernel code with no login in front of it, yet the attacker has to build up state over several messages before the bug fires. That's awkward for fuzzers that send one malformed packet at a time, and easy for reviewers to file under plumbing.
+
+The fix is small. nfsd now checks that the SEQUENCE result, plus room for the next operation's error, fits the negotiated limit before it shrinks the buffer or uses up the slot. Fixed upstream in 7.4-rc1 and in 6.12.117, 6.18.61 and 7.3.2. Distros are backporting.
+
+Some caveats. Red Hat says default RHEL installs don't run nfsd. OpenSec, who reported it, says it has a working exploit but hasn't released it, and nobody has reported attacks in the wild. Restarting nfs-server doesn't help because nfsd lives in the kernel: you need the patched kernel and a reboot. Until then OpenSec suggests turning off NFSv4.1 and 4.2 where you can.
+
+The bugs that last longest aren't always in the scariest code. Sometimes they're in the bookkeeping nobody thinks of as attack surface.
+
+Links in reply 👇
