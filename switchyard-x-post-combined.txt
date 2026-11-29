@@ -1,0 +1,32 @@
+Does Every Step of an AI Agent Need the Smartest Model?
+
+AI agents now take on long jobs by themselves, like fixing a bug across a whole codebase. One job can mean hundreds of model calls, and they're not all equally hard. Yet most setups pay top prices for every single one.
+
+For two years "LLM routing" meant one thing. Look at the prompt, pick a model, done. Agents break that, because the hard part of a task might show up on call 3 or on call 300.
+
+NVIDIA's NeMo Switchyard (open source, v0.4.0 out on 23 Nov 2026) decides step by step which model handles the next piece of work. It can change its mind halfway through a task.
+
+The analogy I'd use is a senior engineer pairing with a junior. The senior doesn't type every line. They step in when the tests go red and step back when things are flowing.
+
+That's roughly how its default router works. It reads the agent's recent tool results. Errors, repeated failures or the agent going in circles bring in the stronger model. A run of clean edits lets the cheaper one carry on.
+
+Next to other routers, it sits like this:
+
+• RouteLLM (LMSYS, 2024): routers trained on preference data, strong vs weak model, one query at a time
+• vLLM Semantic Router: routes on signals in each request, built into the serving layer, v0.1 in January 2026
+• NotDiamond: a commercial router service
+• Switchyard: lives inside the agent harness and watches how the run is going
+
+That last part is the new bit.
+
+The numbers come from the team's own tests on coding tasks, using two GPT-6 models: a larger one called Astra and a cheaper one called Luna.
+
+On DeepSWE, routing matched Astra's success rate (about 73% of tasks) at an estimated 22.6% lower cost. Letting Astra plan and Luna do the edits cut costs by about 82%, though success dropped to about 69%.
+
+On a second benchmark, SWE-Atlas-QnA, the savings mostly vanished: 9.2%, with slightly worse results.
+
+So the evidence points both ways. Sometimes the expensive model is mostly wasted effort, and sometimes nearly every step needs it. These are NVIDIA's own runs, and the costs are estimates from list prices, not real bills. Even the docs say a cheaper call doesn't guarantee a cheaper finished task.
+
+If machines can learn when a problem is hard, what does that mean for how organisations decide who works on what?
+
+Links in reply 👇
