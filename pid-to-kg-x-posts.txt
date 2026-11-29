@@ -1,0 +1,185 @@
+=== 1. STORY ===
+
+Turning P&ID PDFs Into A Knowledge Graph You Can Query
+
+Every plant has a stack of P&IDs. Some are CAD exports. Some are scans of paper drawn decades ago.
+
+When someone asks "what feeds this clarifier?", a person still opens the PDF and follows the line with a finger, sheet to sheet.
+
+Scott Duncan has published an open-source Claude skill that tries to do that tracing for you. It's called pid-to-kg, it's MIT licensed, and you run it in Claude Code with a PDF and the page numbers of the drawings.
+
+It works in four steps.
+
+First, scripts sort every page into one of four kinds: digital with searchable text, digital with the text drawn as shapes, scanned, or scanned with an OCR layer on top. Each gets its own handling. Scans are enlarged up to 2.5x with the contrast boosted. Pages are turned upright and cut into overlapping tiles, and blank tiles are skipped.
+
+Then Claude reads each sheet, whole first and then tile by tile. It writes down equipment, pipe runs, valves, instruments, signal lines and off-page connectors. Every item gets a confidence level and the sheet it came from. If something can't be read, it's marked unreadable rather than guessed.
+
+Python scripts build the graph from those readings. Pipes are split into segments between valves, each instrument is attached to the segment or vessel it measures, and control loops are put together from ISA-5.1 tag numbers and the drawn signal lines. A QA report lists anything doubtful (a sensor with no location, an off-page connector with no partner, a tag OCR saw that Claude didn't record) and Claude rechecks those on the drawing.
+
+Finally you ask it things. "Which transmitters sit downstream of P-101?" "What does FIC-0502 control, and which valve does it move?"
+
+If you work in a plant, the file to look at is summary.md, a plain overview you can paste into any LLM as context. qa_report.md tells you what still needs a human look.
+
+If you build tools, you also get graph.json, a DuckDB file with recursive upstream and downstream queries, and a DEXPI 2.0.1 XML file (the industry exchange format). The DEXPI file is checked against the official schema and is only written if it passes. Neo4j and GraphML exports are there if you ask.
+
+This sits on earlier work. The pyDEXPI team's "Talking like P&IDs" paper did graph-RAG over P&IDs, and ChatP&ID (2026) went further, but both start from DEXPI files, so the drawing has to be digital already. Vendors such as IOMOSAIC, Acuvate and Yokogawa sell AI digitization of old drawings. This one is open source, starts from a raw PDF, and uses Claude as the eyes instead of a trained symbol detector.
+
+A few caveats. It's version 0.1.0, first committed in late October 2026. The author says it was tested on three real plants (two CAD sets and one scanned set), but no accuracy numbers are published yet, even though the repo ships a precision and recall scorer. Logic that lives only in control narratives or cause-and-effect charts isn't on the P&ID, so it isn't captured. The DEXPI file is validated, not certified. And since Claude reads the drawings, check your company's rules before sending real plant documents.
+
+The README says it plainly too: a qualified engineer has to review the graph before it's used for HAZOP, LOPA or management of change.
+
+Most of industrial AI's hard work is upstream of the chat box, in getting forty years of drawings into a shape you can actually check.
+
+Links in reply 👇
+
+
+=== 2. KARPATHY STYLE ===
+
+P&IDs, Claude, And Who Does Which Job
+
+Been reading through pid-to-kg, an open-source Claude skill by Scott Duncan that turns P&ID PDFs into a process knowledge graph.
+
+The interesting part isn't the graph. It's how the work is divided.
+
+A P&ID is a strange document. It's a picture, but it encodes a precise structure: what flows into what, which instrument measures which line, which controller moves which valve. Recovering that structure has two very different kinds of difficulty.
+
+One is perception. Is that symbol a gate valve or a check valve? Does this line cross that one or join it? That needs judgement.
+
+The other is bookkeeping. Split pipes into segments, pair off-page connectors across sheets, parse ISA-5.1 tags into loops, check that every sensor has a location. That needs to be done the same way every time.
+
+The repo's README puts it in one line: "Claude reads the drawings; Python scripts do everything else."
+
+I think that's the right cut. Think of a careful junior engineer with a highlighter, paired with a strict accountant who checks every entry against the ledger. The engineer never has to remember the whole plant. They write one structured file per sheet, and the scripts merge, validate and push back with a QA list until it's clean. OCR runs alongside as a second witness, flagging tags it saw that Claude didn't record.
+
+The output is plain: a JSON graph, a DuckDB file with upstream and downstream queries, a markdown summary for LLM context, and a DEXPI 2.0.1 XML export that's only written if it validates against the official schema.
+
+What it doesn't have yet is numbers. It's v0.1.0, first committed in late October 2026. The author says it was tested on three real plants, two CAD sets and one scan. There's an eval script for precision and recall on tags, flow and loops, but no published scores.
+
+What I'd want to see: those scores on a public P&ID set, split by digital and scanned pages, next to a baseline of plain Claude given the same PDF with no skill. That would tell us how much of the gain comes from the scaffolding and how much from the model.
+
+Links in reply 👇
+
+
+=== 3. SIMON WILLISON STYLE ===
+
+Notes On pid-to-kg: P&ID PDFs To A Knowledge Graph
+
+pid-to-kg is a Claude skill by Scott Duncan, MIT licensed, version 0.1.0. It reads piping and instrumentation diagrams (P&IDs) and process flow diagrams from PDF, digital or scanned, and builds a graph of the process.
+
+The README's own summary: "Claude reads the drawings; Python scripts do everything else."
+
+Install is a folder copy into ~/.claude/skills/. You need Claude Code and Python 3.10 or newer. On 3.13 and later it still runs, but without the OCR cross-check (RapidOCR) and automatic page orientation.
+
+Every run writes six files:
+
+• summary.md: a readable overview meant as LLM context
+• qa_report.md: errors and warnings, each pointing at the part of the drawing to recheck
+• graph.json: the full graph
+• graph.duckdb: the same graph as a DuckDB file, with upstream and downstream macros for recursive queries
+• graph.dexpi.xml: DEXPI 2.0.1 XML
+• dexpi_export_report.md: what DEXPI couldn't represent or had to add
+
+Two details stood out.
+
+The first is how it handles uncertainty. From the README: "Anything unreadable is marked as such, never guessed." Every node carries a confidence level and its source sheet, and flow edges whose direction was worked out rather than drawn are marked flow_direction: inferred.
+
+The second is the DEXPI export. It's validated against the official schema and the DEXPI model, and "If the file ever fails validation, no graph.dexpi.xml is left in the folder, so an outdated copy cannot be mistaken for the current build." Since drawings rarely number nozzles and DEXPI connects pipes to nozzles, the exporter adds nozzles and tees and lists every one it invented in the report. That's a nice habit.
+
+Things to be careful about:
+
+• No accuracy figures are published. The changelog says it was tested on three real plants (two vector sets with outlined text, one scan). That's the author's claim. There's an eval_kg.py scorer, but no results in the repo.
+• Control logic that only exists in narratives or cause-and-effect charts isn't captured, because it isn't on the drawing.
+• "Validated, not certified": the README says the DEXPI file hasn't been certified by the DEXPI Initiative or tested against every importing tool.
+• Claude reads the drawings, so the pages go to a cloud model. Check that's allowed for your documents.
+• The disclaimer requires engineering review before use in design, operations, management of change, HAZOP or LOPA.
+
+Related reading: the pyDEXPI paper "Talking like Piping and Instrumentation Diagrams" (graph-RAG starting from DEXPI files), ChatP&ID (arXiv, 2026), and the PIDQA paper in MAKE, which goes from P&ID images to a graph queried with Cypher.
+
+Links in reply 👇
+
+
+=== 4. SWYX STYLE ===
+
+Engineering Drawings Are Becoming Context Layers
+
+There's a quiet category forming: taking the documents a physical plant runs on and turning them into something an LLM can query. P&IDs are the obvious first target, because every process plant has thousands of them and most are PDFs or scans.
+
+Here's roughly who's doing what:
+
+• pyDEXPI and "Talking like P&IDs" (2025): graph-RAG over P&IDs, but the input is already a DEXPI file.
+• ChatP&ID (arXiv, 2026): GraphRAG for engineering diagrams, also built on pyDEXPI graphs.
+• PIDQA (MAKE journal): recognises entities in P&ID images, builds a graph, has an LLM write Cypher queries, and released a 64,000-question dataset over 500 sheets.
+• Microsoft ISE (2024): a reference implementation for symbol detection, text and connectivity. Not a product.
+• IOMOSAIC SmartPFID, Acuvate DiagramIQ, Yokogawa OpreX Data Model Broker: commercial digitization of legacy drawings.
+
+pid-to-kg, a new open-source Claude skill by Scott Duncan, lands in an odd and interesting spot. It starts from a raw PDF like the vendors do, it's MIT licensed like the research code, and the vision step is a frontier model reading tiles instead of a detector trained on P&ID symbols.
+
+The scaffolding is where the work went. Scripts classify pages (CAD text, CAD text drawn as shapes, scan, scan with OCR), render tiles, collect OCR hints, then build the graph and run QA. Claude only does the reading. Outputs are JSON, DuckDB, an LLM-ready summary and DEXPI 2.0.1 XML that has to pass the official schema.
+
+The README calls the result one layer of a chemical-manufacturing "context layer". That phrase is the tell. The interesting products in industrial AI may end up being less about the chat and more about who owns the clean, checkable map underneath it.
+
+Caveats: v0.1.0, first committed late October 2026, no published accuracy numbers yet (the author reports testing on three real plants), and engineer review is required before safety use.
+
+If skills like this keep getting better, the moat for P&ID digitization shifts from the symbol detector to the procedure, the QA loop and the standard formats.
+
+Links in reply 👇
+
+
+=== 5. HAMEL HUSAIN STYLE ===
+
+Before You Trust An AI-Built P&ID Graph, Score It
+
+pid-to-kg is an open-source Claude skill (MIT, v0.1.0) that reads P&ID PDFs and builds a process knowledge graph: flow, instrument locations and control loops.
+
+What it gives you:
+
+• A clear split. Claude reads the drawings and writes one structured file per sheet. Python scripts do page prep, graph building and QA.
+• Provenance on everything. Each item records its sheet and a confidence level. Unreadable items are marked, not guessed. Inferred flow direction is flagged.
+• A QA report that points at specific spots on the drawing: sensors with no location, unmatched off-page connectors, tags OCR found that Claude missed.
+• Plain outputs: JSON, a DuckDB file you can run recursive upstream and downstream queries on, a summary for LLM context, and DEXPI 2.0.1 XML that only gets written if it passes the official schema.
+• An eval script, eval_kg.py, that reports precision, recall and F1 for tags and flow, instrument placement, and loop recall.
+
+What it doesn't give you:
+
+• Any published scores. The author says it was tested on three real plants (two CAD sets, one scanned). The scorer exists. The numbers aren't in the repo.
+• Logic that isn't drawn. Cause-and-effect charts and control narratives are out of scope.
+• Certification. The DEXPI file is validated, not certified.
+• Permission to skip review. The README says a qualified engineer must check the graph before HAZOP, LOPA or management of change.
+
+The good news is that this is very testable. If you're thinking of using it:
+
+1. Pick two or three sheets you know well, ideally one CAD export and one scan.
+2. Hand-label the gold set: every tag, every flow connection, every control loop.
+3. Run the skill and score it with eval_kg.py.
+4. Run a baseline: plain Claude given the same pages and the same questions, no skill. Compare.
+5. Read qa_report.md and the low-confidence items one by one. That's where you'll learn what breaks, and whether it breaks on scans, small text or dense instrument clusters.
+6. Ask the questions your team actually asks ("what's upstream of TK-101?") and check each answer against the drawing.
+
+Don't judge it on the demo. Judge it on your sheets.
+
+Links in reply 👇
+
+
+=== 6. ETHAN MOLLICK STYLE ===
+
+Can AI Read The Drawings That Run A Chemical Plant?
+
+Every chemical plant runs on a set of diagrams called P&IDs. Think of them as the plumbing and wiring plan of a building, except the pipes carry acids and the wiring decides when a valve shuts.
+
+Many of these drawings only exist as PDFs, and plenty are scans of paper. So when someone needs to know what feeds a tank or what a controller adjusts, a person reads the drawing.
+
+A new open-source project, pid-to-kg by Scott Duncan, asks whether Claude can do that reading and turn the drawings into a structured map a computer can search.
+
+The setup is sensible. Claude does the part that needs eyes: spotting valves, instruments and pipe runs on each sheet. Ordinary software does the part that needs discipline: joining sheets together, building the control loops from standard tag numbers, and flagging anything that doesn't add up. When something is unreadable, it's marked that way instead of guessed.
+
+The result is a "knowledge graph" plus a plain summary you can give to an AI assistant, so it can answer questions like "which sensors sit downstream of this pump?" from the drawings themselves.
+
+What do we know about how well it works? Not much yet. It's version 0.1.0, started in late October 2026. The author says it was tested on three real plants, but hasn't published accuracy figures. Some in the industry argue that anything short of 100% accuracy isn't acceptable for this kind of data, and an AWS case study makes that point about image-only methods.
+
+On the other side, the project doesn't pretend. It lists what it couldn't confirm, marks guesses as guesses, and says an engineer must review the result before it's used for safety studies.
+
+There's also older work here. Researchers have built question-answering over P&IDs that were already digital, and several companies sell AI digitization of old drawings. What's new is a free version anyone can inspect, built on a general-purpose AI model rather than one trained only on plant symbols.
+
+If general AI models can read specialised engineering drawings well enough with the right checklist around them, how many other industries are sitting on archives that could become searchable?
+
+Links in reply 👇
