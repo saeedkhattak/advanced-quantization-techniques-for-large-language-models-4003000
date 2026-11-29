@@ -1,0 +1,29 @@
+Does Every Step of an AI Agent Need the Smartest Model?
+
+Picture a coding agent fixing a bug overnight.
+
+It opens a file. Reads a few more. Changes a line, runs the tests, and they pass. It edits another file and runs them again. Then, somewhere around step 140, a test breaks in a way it didn't expect, and for a while it goes round in circles.
+
+Most of that night is routine. A small part of it is genuinely hard. Yet in most setups, every one of those hundreds of calls goes to the same expensive model.
+
+NVIDIA's NeMo Switchyard is built around that gap. It's open source (Apache 2.0, v0.4.0 out on 23 Nov 2026), and it picks a model for each step of the run instead of one model for the whole job.
+
+Think of a senior engineer pairing with a junior. The senior doesn't type every line. They lean in when the tests go red and sit back once things are flowing again.
+
+Switchyard's default router works roughly like that. It watches the agent's recent tool results. Errors, repeated failures or the agent spinning without reading or writing anything bring in the stronger model. A stretch of clean edits hands the work back to the cheaper one. In a run like the one above, the idea is that the big model gets called around step 140, not for every file it opens.
+
+Routing itself isn't new. RouteLLM from LMSYS (2024) trained routers to send each query to a strong or a weak model. vLLM Semantic Router routes on signals in each request inside the serving layer, and NotDiamond sells routing as a service. What Switchyard adds is that it sits inside the agent's loop and watches how the run is going, so it can change its mind halfway through a task.
+
+The results so far come from the team's own tests on coding tasks, with two GPT-6 models: a larger one called Astra and a cheaper one called Luna.
+
+On DeepSWE, routing matched Astra's success rate (about 73% of tasks) at an estimated 22.6% lower cost. Letting Astra plan and Luna make the edits saved about 82%, but success fell to about 69%.
+
+Then on SWE-Atlas-QnA the savings nearly disappeared: 9.2%, with slightly worse results.
+
+That second number matters as much as the first. Some work really is mostly routine, and some needs the strong model nearly the whole way. These are also NVIDIA's own runs, with costs estimated from list prices rather than real bills. The docs are upfront about it: a cheaper call doesn't guarantee a cheaper finished task.
+
+If you want to try it, OpenRouter offers it as nvidia/switchyard, and there's a Claude Code plugin that switches between Sonnet and Opus (Linux x86_64 for now). Builders can embed the Rust core, libsy, through Python, TypeScript or Go bindings. It's still pre-1.0, so pin your version.
+
+The agent that saves you the most money might be the one that knows when it's stuck.
+
+Links in reply 👇
