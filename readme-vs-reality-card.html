@@ -1,0 +1,93 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+:root{
+  --bg:#0d1117; --fg:#e6edf3; --mut:#9198a1; --link:#4493f8; --bd:#3d444d; --code:#151b23;
+  --accent:220,38,38;
+  --pad:58px 60px; --gap:24px;
+  --h1:37px; --h2:25px; --badge:14px; --p:19.5px; --codefs:17px; --tbl:16px;
+}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg)}
+body{color:var(--fg);font-family:-apple-system,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.page{width:1024px;height:1024px;padding:var(--pad);display:flex;flex-direction:column;justify-content:center;gap:var(--gap);
+  background:radial-gradient(ellipse at 15% 0%,rgba(var(--accent),.12),transparent 55%),var(--bg)}
+h1{font-size:var(--h1);font-weight:700;padding-bottom:.2em;border-bottom:1px solid var(--bd)}
+h1 .k{display:block;font-size:17px;letter-spacing:.14em;color:#f85149;font-weight:600;margin-bottom:6px}
+h2{font-size:var(--h2);font-weight:600;padding-bottom:.3em;border-bottom:1px solid var(--bd);margin-bottom:12px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.col{border:1px solid var(--bd);border-radius:10px;padding:18px 20px;background:#0f141b}
+.col.r{border-color:#f8514966}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.b{display:inline-flex;font-family:Verdana,"DejaVu Sans",sans-serif;font-size:var(--badge);border-radius:4px;overflow:hidden;color:#fff}
+.b span{padding:3px 7px}.b span:first-child{background:#555}
+ul{font-size:var(--p);line-height:1.5;padding-left:1.1em}
+li{margin-bottom:6px}
+.btn{display:inline-block;margin-top:8px;background:#238636;color:#fff;border-radius:6px;padding:7px 14px;font-weight:600;font-size:16px}
+pre{background:var(--code);border:1px solid var(--bd);border-radius:8px;padding:12px 14px;font-family:ui-monospace,"DejaVu Sans Mono",monospace;font-size:var(--codefs);line-height:1.55;white-space:pre-wrap}
+.files{font-size:14.5px}
+.zero{margin-top:14px;font-size:30px;font-weight:700;color:#f85149}
+.zero small{display:block;font-size:15px;color:var(--mut);font-weight:400}
+.red{background:#f85149;color:#f85149;border-radius:3px}
+.c{color:#8b949e}.s{color:#a5d6ff}.kw{color:#ff7b72}
+.row2{display:grid;grid-template-columns:1.15fr 1fr;gap:22px}
+.lab{font-size:15px;color:var(--mut);margin-bottom:6px;font-weight:600;letter-spacing:.03em}
+.foot{font-size:15px;color:var(--mut)}
+</style></head><body>
+<div class="page" id="pg">
+
+  <h1><span class="k">TRICK WITHIN A TRICK</span>README vs reality: an AI interview copilot repo</h1>
+
+  <div class="cols">
+    <div class="col">
+      <h2>What the README says</h2>
+      <div class="badges">
+        <span class="b"><span>USERS</span><span style="background:#dc2626">184K</span></span>
+        <span class="b"><span>STATE</span><span style="background:#2ea44f">PRODUCTION</span></span>
+        <span class="b"><span>PWSH</span><span style="background:#ef4444">INSTALLER</span></span>
+        <span class="b"><span>LICENCE</span><span style="background:#b91c1c">BSL-1.0</span></span>
+      </div>
+      <ul>
+        <li>"Concealed Overlay Window" excluded from screen capture</li>
+        <li>Interviewer's question to text in "roughly one second"</li>
+        <li>Bullet answers built from your CV, "read at a glance while speaking"</li>
+        <li>"No admin rights needed"</li>
+      </ul>
+      <span class="btn">🖥️ PowerShell Setup</span>
+    </div>
+    <div class="col r">
+      <h2>What's actually in the repo</h2>
+<pre class="files">README.md     17 KB
+index.html    16 KB <span class="c"># hidden redirect</span>
+files/  preview.png, 1.jpg, button.png
+LICENSE             <span class="c"># MIT ≠ README</span>
+robots.txt  .gitignore  .editorconfig
+.github/workflows/JQeHbPrcdSGIIO.yml
+.github/jxVMpETeroOfVyp  <span class="c"># junk file</span></pre>
+      <div class="zero">0 lines of app code<small>No source, no build, no release. The "184K users" badge links nowhere.</small></div>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div>
+      <div class="lab">THE INSTALL BUTTON, DECODED</div>
+<pre><span class="c">// reversed → rot13 → base64 → XOR, then:</span>
+<span class="kw">var</span> DOWNLOAD_URL = <span class="s">'<span class="red">https://xxxxxxxx.com</span>'</span>;
+<span class="c">// "link never appears in the DOM"
+<span class="c">//   (code comment, translated)</span></span>
+<span class="c">// 3–5 s fake countdown, then redirect</span></pre>
+    </div>
+    <div>
+      <div class="lab">THE "ACTIVE" COMMIT HISTORY</div>
+<pre>cron: <span class="s">'0 * * * *'</span>
+<span class="c">29 Nov</span> release refactor
+<span class="c">29 Nov</span> schedule render
+<span class="c">28 Nov</span> improve format
+<span class="c">27 Nov</span> hotfix optimize
+<span class="c">author:</span> github-actions[bot]</pre>
+    </div>
+  </div>
+
+  <div class="foot">Snapshot of a public GitHub repo, 29 Nov 2026. Repo and redirect domain withheld. Not affiliated with Final Round AI.</div>
+</div>
+</body></html>

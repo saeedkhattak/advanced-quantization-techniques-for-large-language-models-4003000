@@ -16,7 +16,7 @@ There's also a side drawer with "syntax references, system-design patterns, and 
 
 None of that is preparation. It's someone else answering, read out in your voice.
 
-Now the twist: the repo doesn't contain any of it. No code, no build, no release. It's a README, three images and a web page. The "PowerShell Setup" button goes to a GitHub Pages site whose real content is encrypted, and once decoded it's a fake download countdown that redirects to an outside domain. A scheduled GitHub Action makes junk commits ("fix update", "sync patch") several times a day so it looks maintained. The "184K users" badge is a static image.
+Now the twist: the repo doesn't contain any of it. No code, no build, no release. It's a README, three images and a web page. The "PowerShell Setup" button goes to a GitHub Pages site whose real content is encrypted, and once decoded it's a fake download countdown that redirects to an outside domain. A scheduled GitHub Action makes junk commits ("hotfix optimize", "save sync") several times a day so it looks maintained. The "184K users" badge is a static image.
 
 So the people it targets are the ones who'd want an invisible answer machine for an interview. They're also the least likely to report being scammed.
 
