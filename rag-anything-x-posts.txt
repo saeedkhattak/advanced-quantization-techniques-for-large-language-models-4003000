@@ -1,0 +1,179 @@
+=== 1. STORY ===
+
+Your RAG Bot Can't Watch The Meeting
+
+Someone asks your company bot what was decided in last Tuesday's call. The bot has the agenda PDF. It doesn't have the call.
+
+That's the quiet rule of RAG. Retrieval only finds what you put in. If the answer lives in a recording, a chart or a slide, a text-only pipeline never sees it.
+
+RAG-Anything, an open-source framework from the Data Intelligence Lab at the University of Hong Kong, tries to close that gap. It's built on LightRAG and MIT licensed.
+
+How it handles a file:
+
+• PDFs, Word, PowerPoint and Excel files are parsed (MinerU by default, LibreOffice for Office files)
+• Images, tables and equations become their own nodes in a knowledge graph (a map of things and how they link), tied to the text around them
+• Since version 1.4.1 (2 September 2026), audio is transcribed locally with faster-whisper
+• Video gets cut into scenes. A vision model describes a keyframe from each scene, the audio track is transcribed, and both are joined by timestamp
+
+So a meeting recording turns into lines like "[0:00-0:30] screen: Q3 revenue chart | speech: ...". Those lines can be searched like any document.
+
+When a question comes in, the default "mix" mode searches the knowledge graph and the vector index (search by meaning) together.
+
+For users, this means questions about slides, charts and recordings stop hitting a wall.
+
+For builders, you get one ingestion path instead of a separate script for each file type. Audio and video are optional installs and are off by default.
+
+It didn't come from nowhere. LightRAG and GraphRAG did graph retrieval for text. Docling also turns audio and video into documents, but it's a parser, not a retrieval system. ColPali skips parsing and searches page images directly.
+
+One caveat: the paper's numbers (63.4% on DocBench vs 61.0% for the best baseline, October 2025) are the team's own, run with GPT-4o-mini, and they cover documents only. Audio and video haven't been benchmarked there.
+
+The bigger point is simple. Most RAG quality is decided at ingestion, long before the model sees a question.
+
+Links in reply 👇
+
+
+=== 2. KARPATHY STYLE ===
+
+Retrieval Is Only As Good As What You Fed It
+
+People spend a lot of time tuning RAG retrieval. Better embeddings, rerankers, chunk sizes.
+
+But the interesting part of RAG-Anything (HKU, built on LightRAG) isn't the retrieval. It's how much effort goes into the step before it.
+
+Think of it like a library. You can hire the best librarian in the world, but if half the books were never shelved, nobody will find them.
+
+Most RAG pipelines quietly leave things off the shelf. Charts become a weak caption. Tables get flattened. Recordings aren't there at all.
+
+RAG-Anything shelves more of it. Images, tables and equations become nodes in a knowledge graph, linked to the paragraph that mentions them. Since September (v1.4.1), audio goes through local faster-whisper. Video is split into scenes, a vision model describes a keyframe from each one, and that gets joined with the transcript by timestamp.
+
+After that, questions run in "mix" mode by default, which is graph search plus vector search together.
+
+I think the timestamp merge is the clever bit. A video becomes two streams of text, what was shown and what was said, lined up in time. That's a format a text retriever can work with.
+
+Some things I'd keep in mind:
+
+• Every keyframe is a vision model call, so long videos will cost real compute
+• The default Whisper model is "base", and the README itself warns that small models garble non-Latin names
+• The paper's gains (63.4% vs 61.0% on DocBench) are self-reported, with GPT-4o-mini, on documents only
+
+What I'd actually want to see is a benchmark on meeting recordings. Same questions, transcript-only RAG vs this. That would tell us whether the visual channel earns its cost.
+
+Links in reply 👇
+
+
+=== 3. SIMON WILLISON STYLE ===
+
+Notes On RAG-Anything 1.4
+
+RAG-Anything is an MIT-licensed Python framework from HKU's Data Intelligence Lab. It sits on top of LightRAG and calls itself an "All-in-One RAG Framework".
+
+The README describes the goal as processing "PDFs, Office documents (DOC/DOCX/PPT/PPTX/XLS/XLSX), images, and emerging formats".
+
+Two things caught my eye.
+
+First, audio and video, added in v1.4.1 on 2 September 2026. The README describes video handling as "SceneDetect scene boundaries + keyframe VLM description + audio-track transcription, merged by timestamp". Audio is "transcribed locally with faster-whisper (timestamped segments); long recordings are windowed into ordered chunks". You can also point it at an online or custom speech-to-text service instead.
+
+Second, the default query mode. It's "mix", inherited from LightRAG, which the LightRAG code describes as "Integrates knowledge graph and vector retrieval."
+
+Install details worth knowing:
+
+• pip install raganything[audio] or raganything[video]
+• Video also needs ffmpeg on your PATH
+• Both are off until you set enable_audio_processing or enable_video_processing
+• Office files need LibreOffice installed
+
+Things to be careful about:
+
+• The README recommends Whisper "medium" or larger for Chinese and other non-Latin audio, because "smaller models garble non-Latin proper nouns". The default is "base".
+• The benchmark numbers come from the team's October 2025 paper (63.4% on DocBench, 46.6% on MMLongBench). They ran them themselves, with GPT-4o-mini, on documents only. Nothing there measures audio or video.
+• Latest release is 1.4.4 (28 October 2026), and commits were still landing on 23 November, so things are moving fast.
+
+Further reading: the paper (arXiv 2510.12323), the README's "Supported Content Types" section, and docs/configuration_extensions.md for the speech-to-text options.
+
+Links in reply 👇
+
+
+=== 4. SWYX STYLE ===
+
+Multimodal RAG Is Becoming An Ingestion Problem
+
+The fight in RAG used to be about retrieval. Embeddings, rerankers, hybrid search.
+
+It's moving upstream. The new question is what you can turn into something searchable at all.
+
+A quick map of who does what:
+
+• LightRAG and GraphRAG: knowledge graphs over text
+• Docling: parses PDFs, and now audio and video, into structured documents, but leaves retrieval to you
+• ColPali: skips parsing, searches page images with a vision model
+• MMGraphRAG: graph RAG with images, one of the baselines in the RAG-Anything paper
+• RAG-Anything (HKU): parsing, a multimodal knowledge graph and retrieval in one package
+
+That last one is where it gets interesting. Since 2 September 2026 (v1.4.1), RAG-Anything takes audio through local Whisper, and video through scene detection plus a vision model on keyframes, joined with the transcript by timestamp. All of it lands in the same graph as your PDFs, and the default "mix" query mode searches the graph and the vectors together.
+
+It also has distribution. Since June 2026, LightRAG integrates it natively, and the repo has passed 20k stars.
+
+The weak spot is evidence. The paper's numbers (63.4% vs 61.0% on DocBench) are self-reported, run with GPT-4o-mini, and stop at documents. Nobody has shown yet that the video path beats a plain transcript.
+
+My take: within a year, "supports PDFs" won't be a feature anyone lists. The frameworks that win will be the ones that make a meeting recording as easy to search as a doc, and can prove it with numbers.
+
+Links in reply 👇
+
+
+=== 5. HAMEL HUSAIN STYLE ===
+
+Before You Add Video To Your RAG, Measure
+
+RAG-Anything (HKU, MIT license) can now ingest audio and video. Since v1.4.1 in September 2026, recordings go through local Whisper. Videos get split into scenes, with a vision model describing a keyframe from each scene, merged with the transcript by timestamp.
+
+It's a nice pipeline. It's also more moving parts, and every part can fail quietly.
+
+What it gives you:
+
+• One ingestion path for PDFs, Office files, images, audio and video
+• Images, tables and equations stored as linked nodes in a knowledge graph
+• A default "mix" query mode that combines graph search with vector search
+
+What it doesn't give you:
+
+• Any evidence on audio or video. The paper (October 2025) only tests documents.
+• Independent numbers. The 63.4% vs 61.0% on DocBench is the team's own run, with GPT-4o-mini as both the model and the judge.
+• A guarantee your transcripts are right. The default Whisper model is "base", and the README warns smaller models garble non-Latin names.
+
+If you're thinking of adopting it, here's what I'd do first:
+
+• Write 30 to 50 real questions whose answers live in your recordings and slides, not your text
+• Build the boring baseline: transcripts and text only, chunked, plain vector search
+• Run the same questions through RAG-Anything with video on, and again with it off
+• Read the retrieved chunks for the failures, not just the final answers
+
+If the visual channel doesn't win on your questions, you've saved yourself a lot of vision model calls.
+
+Links in reply 👇
+
+
+=== 6. ETHAN MOLLICK STYLE ===
+
+Can AI Remember A Meeting It Never Read?
+
+A lot of what a company knows was never written down. It was said in a call, or shown on a slide for ten seconds.
+
+Most AI search tools can't reach any of it. They work like a librarian who can only read typed pages. Hand them a video and they shrug.
+
+A free, open-source tool from the University of Hong Kong, called RAG-Anything, is trying to change that.
+
+In plain terms, it watches and listens before it files things away. A recording gets turned into text with a speech model. A video gets cut into scenes, and an AI that can see describes each one. Those two are lined up by time, so the system knows what was on screen while something was said. Charts and tables from documents get the same care. They're filed as their own items, linked to the text around them.
+
+Audio and video support arrived in September 2026.
+
+So what do we actually know?
+
+On the positive side, the team's research paper shows better scores than similar tools on long documents (63.4% vs 61.0% on one benchmark). The project has passed 20,000 stars on GitHub.
+
+On the other side, those scores were measured by the team itself, and only on documents. Nobody has published tests on meetings or videos yet. Speech transcription also still makes mistakes, especially with names in languages like Chinese.
+
+So it's a promising direction, but not a proven one.
+
+Which raises the question for anyone running a team. If your AI could search every meeting you've ever recorded, what would you want to ask it, and what would you rather it never found?
+
+Links in reply 👇
