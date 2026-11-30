@@ -16,7 +16,7 @@ There's also a side drawer with "syntax references, system-design patterns, and 
 
 None of that is preparation. It's someone else answering, read out in your voice.
 
-Now the twist: the repo doesn't contain any of it. No code, no build, no release. It's a README, three images and a web page. The "PowerShell Setup" button goes to a GitHub Pages site whose real content is encrypted, and once decoded it's a fake download countdown that redirects to an outside domain. An hourly GitHub Action makes junk commits ("fix update", "sync patch") so it looks maintained. The "184K users" badge is a static image.
+Now the twist: the repo doesn't contain any of it. No code, no build, no release. It's a README, three images and a web page. The "PowerShell Setup" button goes to a GitHub Pages site whose real content is encrypted, and once decoded it's a fake download countdown that redirects to an outside domain. A scheduled GitHub Action makes junk commits ("fix update", "sync patch") several times a day so it looks maintained. The "184K users" badge is a static image.
 
 So the people it targets are the ones who'd want an invisible answer machine for an interview. They're also the least likely to report being scammed.
 
@@ -43,7 +43,7 @@ Every stage is ordinary. Whisper is off the shelf. Classify-then-prompt is a wee
 
 The README calls this coaching. I think that's the wrong word. Coaching happens before the call and changes what's in your head. This happens during the call and replaces it. Think of a prompter in a theatre, except the audience is the one you're auditioning for.
 
-A practical point: this particular repo doesn't implement any of it. There's no source, only a README and a GitHub Pages site with an encrypted payload. Decoded, it's a fake countdown that redirects to an outside download. An hourly Action fakes commit activity. The architecture description is very likely AI-written bait, and it's coherent because the real version is easy to build.
+A practical point: this particular repo doesn't implement any of it. There's no source, only a README and a GitHub Pages site with an encrypted payload. Decoded, it's a fake countdown that redirects to an outside download. A scheduled Action fakes commit activity. The architecture description is very likely AI-written bait, and it's coherent because the real version is easy to build.
 
 That's the uncomfortable bit imo. The real products in this category exist and some advertise stealth modes. The scam works because the description is believable.
 
@@ -72,7 +72,7 @@ Things to be careful about:
 
 • There's no code. The repo is a README, a LICENSE, three images and an index.html.
 • The install button goes to the repo's GitHub Pages site. Its content is encrypted in the page (reversed, rot13, base64, XOR). Decoded, it shows a 3 to 5 second countdown and then redirects to an outside domain. A code comment says the link is kept out of the page on purpose.
-• A workflow commits to a junk file every hour with random two-word messages, so the repo always looks recently updated.
+• A workflow, scheduled to run every hour, commits to a junk file with random two-word messages, so the repo always looks recently updated. In practice it has landed a commit every few hours.
 • The "184K users" badge links nowhere. The README gives the license as BSL-1.0 in one place and MIT in another.
 • The name borrows a real paid product, Final Round AI. The account behind the repo isn't the company's.
 
@@ -92,7 +92,7 @@ Who's in it, roughly:
 • Final Round AI: a mainstream prep platform whose paid live copilot includes a "Stealth Mode", per its own August 2026 blog
 • A long tail of clones, and now fake clones
 
-The "Final Round AI Desktop" repo on GitHub is in the last group. Its README is a tidy spec of the category: two virtual audio devices, local Whisper, question classification, CV-aware LLM answers, and an overlay hidden with Windows' WDA_EXCLUDEFROMCAPTURE flag. But there's no code. The setup button goes to an encrypted GitHub Pages site that redirects to an outside download, and an hourly bot fakes the commit history. It isn't from the real company.
+The "Final Round AI Desktop" repo on GitHub is in the last group. Its README is a tidy spec of the category: two virtual audio devices, local Whisper, question classification, CV-aware LLM answers, and an overlay hidden with Windows' WDA_EXCLUDEFROMCAPTURE flag. But there's no code. The setup button goes to an encrypted GitHub Pages site that redirects to an outside download, and a scheduled bot fakes the commit history. It isn't from the real company.
 
 That's what happens when a category's main promise is "nobody can see this". The users are self-selected to not ask questions, and that makes them perfect targets for malware.
 
@@ -118,7 +118,7 @@ What it says it gives you:
 What it doesn't give you:
 
 • Any code. There's no source and no release, just a README and a GitHub Pages site.
-• Safety. That site's content is encrypted and, decoded, redirects to an outside download after a fake countdown. A bot fakes hourly commits.
+• Safety. That site's content is encrypted and, decoded, redirects to an outside download after a fake countdown. A bot fakes regular commits.
 • The thing interviews actually test. It answers the first question. It doesn't help with the follow-up that asks why.
 
 Even the real tools in this category have the same weak spot. A pipeline that reads from a transcript is tuned to a single prompt, and good interviews are multi-turn.
