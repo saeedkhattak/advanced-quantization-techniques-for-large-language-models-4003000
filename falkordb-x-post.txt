@@ -1,0 +1,165 @@
+=== 1. STORY ===
+
+FalkorDB Swapped Its Engine For Rust And Kept Your Queries
+
+Think of a fraud check that asks, thousands of times a second: which accounts share a device with a flagged account, two hops out?
+
+That's the job FalkorDB is built for. It's a graph database that loads as a module into a Redis-style server, and you query it in OpenCypher, the language family Neo4j users already know.
+
+How it stores the graph is the unusual bit. Most graph databases follow pointers from node to node. FalkorDB keeps the connections as sparse matrices and answers queries with linear algebra, using the GraphBLAS library. One hop across the graph becomes a matrix multiplication.
+
+The idea isn't new. FalkorDB is the fork of RedisGraph, which did this first, and the team carried it on after Redis wound RedisGraph down in 2023.
+
+What's new is the engine under it. The README now says it in one line: "This repository is the Rust implementation of FalkorDB." The GraphBLAS core stayed.
+
+Then 6.2.0 shipped on 22 November, with 6.2.1 two days later:
+
+• Valkey is now the default server in the Docker images
+• FalkorDB is now also available under AGPLv3, alongside SSPLv1
+• SAVE is 11x faster on large graphs, per the release notes
+• 37 bug fixes since 6.0.4
+
+If you just want to use it, one docker command starts the database with a browser UI on port 3000. Official clients cover Python, TypeScript, Java, Go, Rust and C#.
+
+If you build on it, the license line probably matters more than the speed line. SSPL isn't an OSI-approved license and plenty of companies won't touch it. AGPLv3 is, and legal teams know how to handle it.
+
+A few caveats. The 11x figure is the team's own, and the notes don't give the benchmark setup. Upgrading has a trap: Valkey can't read save files written by Redis 7.4 or later, including the Redis 8 that 6.0 images ran. Existing volumes need the -redis image tags or a migration step first. 6.2.1 still lists 8 known open issues. And the older 4.22 line is still getting fixes (4.22.5 came out on 26 November), so check which one you're running.
+
+As of 1 December 2026 the repo has about 10.6k stars and 610 forks.
+
+Rewriting a database in a new language without breaking the queries people already wrote is harder than posting a fast benchmark, and that's the part worth watching.
+
+Links in reply 👇
+
+
+=== 2. KARPATHY STYLE ===
+
+FalkorDB And The Idea That Graph Traversal Is Just Matrix Math
+
+The headline is that FalkorDB rewrote its engine in Rust. The more interesting part, I think, is the representation underneath, because that survived the rewrite untouched.
+
+Most graph databases store nodes that point at other nodes. A query walks those pointers, one lookup at a time.
+
+FalkorDB stores who-connects-to-whom as a sparse matrix, through GraphBLAS. Want everyone one hop from a set of nodes? Multiply a vector by the adjacency matrix. Two hops, do it again.
+
+An analogy: pointer chasing is asking for directions at every street corner. The matrix version is spreading out the whole map and doing the sums in one go.
+
+My guess is that's why the design ages well. Bulk operations over compressed data tend to suit modern CPUs better than lots of small random reads. That's an opinion, not something the repo measures.
+
+The lineage matters too. RedisGraph did this first, and FalkorDB is its fork, kept alive after Redis wound RedisGraph down in 2023.
+
+The repo now reads: "This repository is the Rust implementation of FalkorDB." OpenCypher and GraphBLAS stay. Release 6.2.0 (22 November 2026) made Valkey the default server in the Docker images, added AGPLv3 as a license option next to SSPLv1, and the notes say SAVE is 11x faster on large graphs.
+
+Some things to hold loosely. The 11x is self-reported, with no setup given. 6.2.1 lists 8 known open issues. Data volumes written by Redis 7.4 or later need a migration step before Valkey can read them.
+
+What I'd want to see is simple: the Rust engine against the old C engine (the 4.22 line is still maintained) on the same multi-hop queries, same machine, with memory reported next to latency.
+
+Links in reply 👇
+
+
+=== 3. SIMON WILLISON STYLE ===
+
+FalkorDB 6.2: A Rust Graph Database That Now Defaults To Valkey
+
+FalkorDB is a graph database that loads as a module into a Redis-compatible server and speaks OpenCypher. The README describes the current code like this:
+
+"This repository is the Rust implementation of FalkorDB. It builds the falkordb Redis module (libfalkordb.{so,dylib}) from Rust, using GraphBLAS sparse matrices for graph storage and traversal."
+
+Two lines in the 6.2.0 release notes (22 November 2026) are worth quoting in full:
+
+"FalkorDB 6.2.0 runs on Valkey, and Valkey is now the default server in our Docker images."
+
+"FalkorDB is now also available under AGPLv3, alongside SSPLv1."
+
+The second one is the line to read twice. Until this release the license was SSPLv1, which is not OSI-approved. You can now choose AGPLv3 instead.
+
+Trying it locally is one command, then open localhost:3000 for the browser UI:
+
+docker run -p 6379:6379 -p 3000:3000 -it --rm -v ./data:/var/lib/falkordb/data falkordb/falkordb
+
+Things to be careful about:
+
+• From the 6.2.0 notes: "Valkey cannot read save files written by Redis 7.4 or later, including the Redis 8 that earlier FalkorDB 6.0 images ran." Use the -redis image tags or follow the Valkey migration doc in the repo.
+• 6.2.1 (24 November) fixes the query-planning slowdowns 6.2.0 listed as a known issue, and still lists 8 open known issues.
+• "SAVE is 11x faster on large graphs" is the project's own claim. The notes don't describe the test.
+• The 4.22 line is still getting fixes. 4.22.5 shipped on 26 November.
+
+Some background: FalkorDB started as the fork of RedisGraph after Redis ended that project in 2023, which is why the README can call it the first queryable property graph database built on sparse matrices.
+
+Links to the README, release notes and migration doc in the reply 👇
+
+
+=== 4. SWYX STYLE ===
+
+Graph Databases For Agent Memory Just Got A License Fight
+
+The graph database is quietly turning into agent infrastructure. FalkorDB's README tagline now reads "Powering Generative AI, Agent Memory, Cloud Security, and Fraud Detection".
+
+A quick map of where the options sit:
+
+• Neo4j: the incumbent, and where Cypher came from
+• Memgraph: in-memory, Cypher-compatible
+• Apache AGE: graph queries inside Postgres
+• Kuzu: embedded, but its repo was archived in October 2025
+• FalkorDB: sparse matrices plus GraphBLAS, running inside Redis or Valkey, now with a Rust engine
+
+FalkorDB's angle has always been the math. It stores adjacency as sparse matrices and runs traversals as linear algebra, an approach it inherited from RedisGraph, which it forked after Redis wound that project down in 2023.
+
+The November releases are about where it lives and who can use it. 6.2.0 (22 November 2026) made Valkey the default server in the Docker images and added AGPLv3 next to SSPLv1. The notes also claim SAVE is 11x faster on large graphs, a self-reported number.
+
+There's a migration cost. Valkey can't read save files written by Redis 7.4 or later, so existing volumes need a migration step or the -redis image tags. 6.2.1 still lists 8 known open issues.
+
+My read, and it's only a read: for this category, license and server choice are becoming as important as query speed. A team building agent memory needs to know it can ship the database inside its product. Moving to AGPLv3 and Valkey in a single release looks like FalkorDB betting on exactly that.
+
+Links in reply 👇
+
+
+=== 5. HAMEL HUSAIN STYLE ===
+
+Before You Put FalkorDB Behind Your RAG, Write The Eval
+
+FalkorDB 6.2 is out (22 November 2026, with 6.2.1 on the 24th). It's a graph database with a Rust engine, GraphBLAS sparse matrices underneath, and OpenCypher on top. It now runs on Valkey by default and you can take it under AGPLv3 as well as SSPLv1.
+
+What it gives you:
+
+• Multi-hop queries in OpenCypher, so "who is connected to whom through what" is one query
+• A one-line docker start with a browser UI on port 3000
+• Official clients for Python, TypeScript, Java, Go, Rust and C#
+• A license option (AGPLv3) many legal teams will accept
+
+What it doesn't give you is any evidence that a graph improves your answers. That depends on how well your pipeline pulls entities and relations out of your documents, and on whether your users ask relationship questions at all. The speed claim in the notes ("SAVE is 11x faster on large graphs") is self-reported, and it's about saving, not retrieval quality.
+
+Two things to check before upgrading: volumes written by Redis 7.4 or later need a migration step before Valkey can read them, and 6.2.1 still lists 8 known open issues.
+
+A small recipe before you commit:
+
+1. Pull 30 to 50 real questions from your logs, with the answer you expect for each. Include some that need two or three hops.
+2. Run your current retrieval on them as the baseline.
+3. Build the graph version on FalkorDB and run the same questions.
+4. Read the traces: the Cypher that was generated, the subgraph that came back, and where the answer broke. Label each failure by type.
+5. Only then measure latency, on your own hardware and data.
+
+If step 4 shows most failures come from extraction, a faster database won't fix them.
+
+Links in reply 👇
+
+
+=== 6. ETHAN MOLLICK STYLE ===
+
+Should AI Remember Things As A Web Of Connections?
+
+Most AI assistants that "remember" your documents work like a pile of index cards. They find the cards that sound most like your question and hand them over.
+
+Graph databases try something different. They store how things connect: this person works at that company, which owns this account. More like a family tree than a pile of cards. Then you can ask questions that need several steps, such as who is linked to whom, and through what.
+
+FalkorDB is one of these databases, and it's been busy. In late 2026 it rewrote its engine in the Rust language, made the free Valkey server its default, and on 22 November added the AGPLv3 license, a well-known open-source license, next to its older and more restrictive one.
+
+Its trick is to store the web of connections as a big grid of numbers and answer questions with matrix math, the same kind of arithmetic computers are very good at. It inherited that approach from RedisGraph, a project Redis ended in 2023.
+
+What do we actually know? The project says one operation, saving to disk, is now 11 times faster on large graphs. That's its own measurement, and an independent test of the new engine hasn't surfaced yet. Its latest release still lists 8 known open issues. Moving existing data over can need an extra migration step.
+
+What we don't know is the bigger thing: for your questions, does a web of connections give better answers than a pile of cards? That depends on the questions, and on how well the software turns your documents into a graph in the first place.
+
+So the question for any team is a practical one. Are the questions your people ask about things, or about how things relate?
+
+Links in reply 👇
