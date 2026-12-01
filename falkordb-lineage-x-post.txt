@@ -1,0 +1,173 @@
+=== 1. STORY ===
+
+Data Professionals, Start Here
+
+Someone asks to rename one column in a staging table. Simple request. Then the question comes: what else breaks?
+
+In a typical warehouse that column flows from the source layer into staging, from staging into prod, and from prod into a Power BI report someone opens every Monday. Answering "what breaks" usually means opening SQL files one by one.
+
+There's a better way to hold that knowledge: save your lineage as a graph.
+
+• Every table is a node, tagged with its layer: source, staging, prod
+• Every column is a node, linked to its table
+• Every "this column feeds that column" is an edge
+• Power BI reports sit at the end, linked to the columns they use
+
+Now "if I change this column, what's affected?" is one query that follows the edges through every layer:
+
+MATCH (c:Column {table:'stg_orders', name:'cust_id'})-[:FEEDS*1..]->(d:Column)
+RETURN DISTINCT d.table, d.name
+
+That's Cypher, and it runs on graph databases, which are built for exactly this kind of follow-the-links question.
+
+Three you'll hear about:
+
+• Neo4j, the best-known one. Community Edition is free under GPLv3 and runs as a single instance. Backups, clustering and failover are in the paid Enterprise Edition.
+• Memgraph, in-memory and Cypher-compatible. Its Community Edition is under the Business Source License, so it's source-available rather than OSI open source.
+• FalkorDB, which runs inside Redis or Valkey and stores the graph as sparse matrices. Version 6.2 came out in November 2026, and it's now available under AGPLv3 as well as SSPLv1.
+
+Load your lineage into any of them and you can see your whole warehouse as one picture, then query it.
+
+A few caveats. The database doesn't find the lineage for you. You still have to pull it out of your SQL, ETL jobs and Power BI models, and that's the hard part. Power BI's own lineage view helps, but it's limited to one workspace. If you'd rather not build this yourself, open-source catalogs like DataHub and OpenMetadata already offer column-level lineage.
+
+Still, once the lineage lives in a graph, "what breaks if I change this?" stops being a week of detective work and becomes a query.
+
+Links in reply 👇
+
+
+=== 2. KARPATHY STYLE ===
+
+Your Data Warehouse Is Already A Graph
+
+A data warehouse looks like a pile of tables. Underneath, I think it's really a graph, and most of the pain of changing it comes from pretending it isn't.
+
+Take one column. It's computed from columns in staging, which came from columns in source. It feeds columns in prod, which feed measures in a Power BI report. Each "comes from" is an edge. Change one node and everything downstream of it can move.
+
+Stored as rows in a spreadsheet, that chain is hard to follow. You join, then join again, and you never know how many joins deep it goes. Stored as a graph, "find everything downstream" is one traversal:
+
+MATCH (c:Column {table:'stg_orders', name:'cust_id'})-[:FEEDS*1..]->(d:Column)
+RETURN DISTINCT d.table, d.name
+
+The *1.. is the whole point. It says "follow this edge as many times as it goes", which is exactly the shape of lineage.
+
+An analogy: tables are the cities, and lineage is the road network. You can't plan a detour from a list of city names.
+
+So a graph database fits naturally. Neo4j is the best known, with a free GPLv3 Community Edition and paid Enterprise features like clustering and backups. Memgraph is source-available under the Business Source License. FalkorDB runs inside Redis or Valkey, stores the graph as sparse matrices, and since November 2026 is also offered under AGPLv3.
+
+The catch is that the graph is only as good as the lineage you load into it. Pulling column-to-column links out of SQL and Power BI models is the real work. Tools like DataHub and OpenMetadata already do some of it.
+
+What I'd want to see is a small, honest demo: one warehouse, every layer through to Power BI, and the impact query returning the right list.
+
+Links in reply 👇
+
+
+=== 3. SIMON WILLISON STYLE ===
+
+Column-Level Lineage As A Graph: Source To Staging To Prod To Power BI
+
+A pattern worth writing down: store your warehouse lineage in a graph database so you can ask "if I change this column, what's affected?" across every layer.
+
+The model is small:
+
+• (:Table {name, layer}), where layer is source, staging or prod
+• (:Column)-[:IN]->(:Table)
+• (:Column)-[:FEEDS]->(:Column) for each transformation
+• (:Column)-[:USED_IN]->(:Report) for Power BI
+
+The impact query, in Cypher:
+
+MATCH (c:Column {table:'stg_orders', name:'cust_id'})-[:FEEDS*1..]->(d:Column)
+RETURN DISTINCT d.table, d.name
+
+Three databases that run this kind of query:
+
+• Neo4j. The docs describe Community Edition as GPLv3 and "suitable for single-instance deployments". Enterprise adds backups, clustering and failover under a commercial license.
+• Memgraph. Community Edition is under the Business Source License, which is source-available, not OSI open source.
+• FalkorDB. A graph database that loads into Redis or Valkey, built on GraphBLAS sparse matrices. The 6.2.0 release notes (22 November 2026) say it is "now also available under AGPLv3, alongside SSPLv1."
+
+Things to be careful about:
+
+• The graph database stores lineage. It doesn't extract it. Getting column-to-column links out of SQL, stored procedures and Power BI models is the hard part.
+• Power BI has a built-in lineage view and impact analysis, but Microsoft's docs say it's limited to items in a single workspace. Cross-workspace lineage goes through Microsoft Purview.
+• DataHub and OpenMetadata already offer column-level lineage in their open-source editions. Check them before building your own.
+
+Links in reply 👇
+
+
+=== 4. SWYX STYLE ===
+
+Lineage Is Becoming A Graph Problem, And Graph Databases Are Ready For It
+
+Every data team eventually asks the same question: if I change this column, what breaks? Between source, staging, prod and Power BI, nobody can answer it from memory.
+
+There are two ways to answer it:
+
+• Catalogs with lineage built in. DataHub and OpenMetadata both offer column-level lineage in their open-source editions. Power BI has its own lineage view, limited to one workspace.
+• Your own lineage graph in a graph database, with tables and columns as nodes and "feeds" as edges.
+
+If you go the database route, the options:
+
+• Neo4j: the best known. GPLv3 Community Edition for a single instance, with clustering and backups in paid Enterprise.
+• Memgraph: in-memory and Cypher-compatible, under the Business Source License.
+• FalkorDB: runs inside Redis or Valkey on sparse matrices. 6.2 shipped in November 2026 with a new AGPLv3 option.
+
+All three speak Cypher, so the impact query looks the same:
+
+MATCH (c:Column {table:'stg_orders', name:'cust_id'})-[:FEEDS*1..]->(d:Column)
+RETURN DISTINCT d.table, d.name
+
+My read: catalogs will win the "show me the lineage" job, but teams that want custom questions will keep exporting lineage into a graph they can query directly. How many reports use a column that comes from this one Oracle source? Which prod tables have no downstream consumers at all? Those are graph queries, not catalog screens.
+
+The hard part in both cases is the same: extracting accurate column-level lineage from SQL and BI models in the first place.
+
+Links in reply 👇
+
+
+=== 5. HAMEL HUSAIN STYLE ===
+
+A Lineage Graph Is Only As Good As The Lineage In It
+
+The idea: load your warehouse lineage into a graph database. Tables and columns become nodes, "this column feeds that one" becomes an edge, and you follow it from source to staging to prod to Power BI.
+
+What it gives you:
+
+• One query for impact analysis, across every layer:
+
+MATCH (c:Column {table:'stg_orders', name:'cust_id'})-[:FEEDS*1..]->(d:Column)
+RETURN DISTINCT d.table, d.name
+
+• A picture of the whole warehouse you can click through
+• A choice of databases: Neo4j (GPLv3 Community, paid Enterprise for clustering and backups), Memgraph (Business Source License), or FalkorDB (Redis or Valkey based, AGPLv3 option since 6.2 in November 2026)
+
+What it doesn't give you is the lineage itself. Somebody has to parse the SQL, the stored procedures and the Power BI models and write the edges. If that parsing misses a view or a dynamic query, the graph will answer confidently and be wrong.
+
+So test it like anything else:
+
+1. Pick 20 real column changes from your history where you know what broke.
+2. Write down the true list of affected tables and reports for each.
+3. Run the impact query and compare. Count what it missed and what it wrongly flagged.
+4. Read the misses. Most will point at one gap in your extraction, like views, dynamic SQL or Power BI calculated columns.
+5. Fix the extraction, not the query, and run the set again.
+
+Before you build, check whether DataHub or OpenMetadata's column-level lineage already covers your stack.
+
+Links in reply 👇
+
+
+=== 6. ETHAN MOLLICK STYLE ===
+
+What Happens When You Change One Column?
+
+Picture a company's data as a river system. Data starts in source systems, flows into a staging area, gets cleaned into production tables, and ends up in Power BI dashboards that managers read every week.
+
+Now someone wants to change one small stream near the top. Which dashboards downstream will look different on Monday? In most companies the honest answer is "we'll find out".
+
+One fix is to draw the river properly. Graph databases store things as dots and lines: each table and column is a dot, and each "this feeds that" is a line. Then a computer can follow the lines from any point and list everything downstream, through every layer, all the way to the report.
+
+There are well-known options. Neo4j is the most famous and has a free Community Edition, with extra features like clustering and backups in a paid version. Memgraph is another, under a "source-available" license. FalkorDB is a newer one that runs inside Redis or Valkey and, since November 2026, is also offered under the open-source AGPLv3 license.
+
+What do we actually know? The databases are good at following lines. The weak spot is drawing the map in the first place. Someone, or some tool, has to read all the code that moves the data and record every connection. Miss one and the map is wrong without warning. Ready-made catalog tools like DataHub and OpenMetadata try to do that mapping for you, and Power BI has its own lineage view, though only within one workspace.
+
+So the real question for a data team isn't which database. It's whether you trust your map of the river enough to change anything at all.
+
+Links in reply 👇
