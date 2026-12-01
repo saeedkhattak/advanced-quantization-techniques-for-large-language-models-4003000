@@ -1,0 +1,196 @@
+===== 1. STORY =====
+
+Your App Looks AI-Generated. A New Open-Source Skill Tries to Fix That
+
+You know the look.
+
+Purple gradient. Three feature cards in a row. Inter everywhere. A back button that doesn't quite go back.
+
+Users can spot it now. But a new agent skill called unslop-anything makes a sharper point in its README: "Users don't hate your purple gradient. They hate what you did to the back button."
+
+It's an open-source skill for coding agents that finds and fixes AI-looking UI and UX in mobile apps, web apps and websites.
+
+Here's how it works, step by step.
+
+First, a detector reads your code. It has 36 rules and runs with no model, no network and no dependencies. It understands SwiftUI, Jetpack Compose, React Native, Flutter, React, Vue, Svelte, Astro, plain HTML, Tailwind and more.
+
+Then your agent takes over. You can ask it to review a screen (it gives a score out of 24 and changes nothing), treat a screen (diagnose, fix, verify, show before and after), or restyle it in a direction like material-you or ios-native.
+
+Before any big change, it decides whether the app needs heavy work, light work or none. It writes a five-line plan for you to approve. Healthy screens are left alone.
+
+When it fixes something, it tries deleting first. Then the platform's own component. Then a design token you already have.
+
+For users of these apps, that means fewer gimmicks and more of the basics: named buttons, visible focus rings, error states that don't pretend to be an empty list.
+
+For builders, the detector also runs on its own. It outputs JSON or SARIF, and exit code 2 means it found something, so you can block a pull request on it.
+
+It builds on earlier work, and says so. Paul Bakaus's Impeccable already showed that a deterministic detector plus a shared design vocabulary beats a longer prompt. unslop-anything credits it, along with Hallmark and heydamir's Unslop.
+
+A few caveats.
+
+The research behind it (5,008,684 app reviews from 7,786 apps, with a hand-labelled sample of 1,200 low-rated ones) is the author's own and hasn't been checked independently.
+
+The case study score, 10 to 18 out of 24 on an open-source quiz app, was run on sample data.
+
+And the README is honest that it reads code, not screens. It can't profile lag, it won't fix your bugs, and "taste is still taste."
+
+It's MIT licensed, works with Claude Code, Codex, Cursor, Gemini CLI, OpenCode and GitHub Copilot, and had about 1.8k stars as of 1 December 2026.
+
+The bigger point: the problem with AI-built apps was never the gradient. It's the care that got skipped.
+
+Links in reply 👇
+
+
+===== 2. KARPATHY STYLE =====
+
+unslop-anything: Finding the Fingerprints of AI-Built Apps
+
+A new open-source agent skill called unslop-anything finds and fixes AI-looking UI in apps and websites.
+
+The interesting part isn't the "make it look less AI" goal. Lots of tools promise that. It's the split in how it's built.
+
+There are two halves.
+
+One is a plain detector. 36 rules, no model, no network, no dependencies. It reads your SwiftUI, Compose, React or Flutter code and flags patterns.
+
+The other is the agent, which does the judgement work: should this screen change at all, and if so, how much.
+
+I think that split is right. Deterministic checks are cheap, repeatable and you can run them in CI (exit code 2 means findings, so it can gate a PR). Taste is fuzzy, so you leave it to the model, but you box it in.
+
+And the box is quite strict. Before a big change it labels the app heavy, light or healthy, and writes a five-line direction for you to approve. Healthy screens get left alone. Fixes go down a ladder: delete first, then use the platform's own component, then reuse a token you already have.
+
+That ladder is the best idea in the repo imo. Most AI slop is addition. More gradient, more cards, more motion. Starting with "delete" pushes the other way.
+
+Rough analogy: it's a linter for design, plus a reviewer who's told to do as little as possible.
+
+It credits Paul Bakaus's Impeccable for the "deterministic detector beats a longer prompt" idea, which is fair. That's where the pattern came from.
+
+What's still missing:
+
+• It reads code, not screens. The README says so directly.
+• The research (about 5 million app reviews) and the case study (10 to 18 out of 24, run on sample data) are the author's own.
+• "Taste is still taste."
+
+What I'd want to see is the same app scored blind by a few designers, before and after, next to the tool's score. If those line up, the 24-point scale means something.
+
+MIT licensed. About 1.8k stars as of 1 December 2026.
+
+Links in reply 👇
+
+
+===== 3. SIMON WILLISON STYLE =====
+
+Notes on unslop-anything, an Agent Skill for AI-Looking UI
+
+unslop-anything is an open-source agent skill by Erkam Yaman. The repo describes it as "An agent skill that finds and fixes AI-looking UI and UX in mobile apps, web apps, and websites."
+
+It installs with npx unslop-anything and needs Node 18 or later. It supports Claude Code, Codex, Cursor, OpenCode, Gemini CLI and GitHub Copilot. MIT licensed. Latest npm version is 3.4.0, published 1 December 2026.
+
+Two features stand out to me.
+
+The detector is separate from the agent. It has 36 rules and the README is clear: "No model, no network, no dependencies." You can run npx unslop-anything detect src/ on its own, export SARIF and upload it to GitHub code scanning. "Exit code 2 means findings, so it can gate a pull request."
+
+It's careful about what it doesn't know. Findings cite a file and line. Anything it can't confirm from code is marked "not verified" instead of being reported as a defect.
+
+The modes are review (score out of 24, no edits), treat, style, scan, chart and follow-up. There's also a fix ladder: "it tries deleting first, then the platform's own element, then a token you already have."
+
+Things to be careful about:
+
+• "It reads code, not screens." It only looks at a running app if your agent can open one.
+• It can't profile. Lag and battery problems are reported as "Not profiled."
+• The review research is self-reported: 5,008,684 reviews of 7,786 apps, with 1,200 low-rated reviews labelled by hand. The method is in research/README.md in the repo.
+• The QuizHub case study (10 to 18 out of 24, detector findings 39 to 0) used sample data because the sandbox blocked the app's database.
+• The before and after images are labelled "Dramatization."
+
+The README has a prior art section. It credits Impeccable by Paul Bakaus, Hallmark from Together AI, and Unslop by heydamir. If you're comparing options, Impeccable is the one to read next. It also ships a code detector you run with npx.
+
+Links in reply 👇
+
+
+===== 4. SWYX STYLE =====
+
+Anti-Slop Is Becoming Its Own Category of Agent Skill
+
+A year ago "AI slop" meant bad text. Now there's a whole shelf of skills built to remove it from what agents make.
+
+The newest one for interfaces is unslop-anything, an open-source skill that finds and fixes AI-looking UI and UX in mobile and web apps.
+
+Quick map of the space:
+
+• Impeccable (Paul Bakaus): started as an extension of Anthropic's frontend-design skill. Design vocabulary plus a code detector.
+• Hallmark (Together AI, per the unslop-anything README): strict floor rules, defaults you can waive, a fresh reviewer at the end.
+• heydamir's Unslop: decide how much to change before changing anything.
+• Writing-focused unslop skills, like mshumer/unslop: same idea, applied to prose.
+• unslop-anything: borrows from all of these, and adds mobile.
+
+That last part is where it fits. Most design skills target web. This one reads SwiftUI, UIKit, Jetpack Compose, Flutter, React Native and Expo as well as React, Vue, Svelte and Astro.
+
+It ships as two pieces. A 36-rule detector with no model and no network. And an agent workflow that scores screens out of 24, asks you to approve a five-line plan, and fixes things by deleting first.
+
+The author also says they read 5,008,684 app reviews across 7,786 apps to decide what to check for. In their hand-labelled sample, "It's broken" leads low-rated reviews at 35% on both stores. That's self-reported, but it's the right instinct: start from what users complain about, not what designers dislike.
+
+It's moving fast. First on npm on 23 November 2026, version 3.4.0 by 1 December, and about 1.8k stars.
+
+My take: the pattern here is "deterministic detector plus agent judgement", and it'll spread. Expect anti-slop checks to land in CI next to lint and tests, and expect the big coding tools to ship their own version.
+
+Links in reply 👇
+
+
+===== 5. HAMEL HUSAIN STYLE =====
+
+unslop-anything Scores Your UI Out of 24. Check That Score Before You Trust It
+
+There's a new open-source agent skill called unslop-anything. It finds and fixes AI-looking UI and UX in mobile apps, web apps and websites.
+
+What it gives you:
+
+• A detector with 36 rules. No model, no network, no dependencies. Deterministic, so the same code gets the same result every time.
+• JSON and SARIF output, and exit code 2 on findings. You can put it in CI and block a PR.
+• An agent workflow that reviews a screen, scores it out of 24, and fixes things only after you approve a short plan.
+• Findings tied to a file and line, with "not verified" on anything it can't confirm from code.
+
+What it doesn't give you:
+
+• Any view of the running app unless your agent can open it. It reads code.
+• Performance data. Lag is reported as "Not profiled."
+• Bug fixes.
+• Proof that the score tracks what users feel. The README's case study went from 10 to 18 out of 24 on one open-source quiz app, run on sample data. That's one example, measured by the tool itself.
+
+The part I like most is the research. The author started from user reviews instead of opinions: 5,008,684 reviews of 7,786 apps, with 1,200 low-rated ones labelled by hand. Self-reported, but that's the right way round. Look at failures first, then write the checks.
+
+If you want to try it on your app, here's how I'd do it:
+
+1. Pick 5 to 10 screens you already know are good or bad.
+2. Run the detector and a review on each. Write down the scores.
+3. Get one person who knows the product to score the same screens, without seeing the tool's numbers.
+4. Compare. Where they disagree, read the findings line by line.
+5. Only then turn on treat mode, and diff every change.
+
+If the tool and your reviewer agree, you've got a cheap check you can run on every PR. If they don't, you've learned the 24-point score isn't measuring what you care about.
+
+MIT licensed. Works with Claude Code, Codex, Cursor, OpenCode, Gemini CLI and GitHub Copilot.
+
+Links in reply 👇
+
+
+===== 6. ETHAN MOLLICK STYLE =====
+
+Can an AI Teach Other AIs to Stop Building Apps That Look AI-Made?
+
+Here's an odd moment in software. AI tools build so many apps now that people have started to recognise the look. And a new tool asks AI to fix it.
+
+It's called unslop-anything. It's a free, open-source add-on (a "skill") for coding assistants like Claude Code, Cursor and GitHub Copilot. It checks an app's code for signs that it was made on autopilot, and then helps fix them.
+
+The author makes a point that I think matters beyond design. Users don't really mind a purple gradient. They mind a back button that doesn't work, a loading error that looks like an empty page, or a button with no name for screen readers.
+
+To back that up, the author says they read over five million app reviews and hand-labelled a sample of 1,200 low-rated ones. "It's broken" came top, at 35%. Complaints about AI being put where a feature used to be were small, around 1 to 2%.
+
+Think of it like a careful editor. It reads the draft, says what's wrong, and suggests cutting things before adding new ones. It also leaves screens alone when they're already fine, which most human editors struggle with.
+
+There are good reasons to be cautious. The research is the author's own and hasn't been independently checked. The tool reads code, not the actual screens. It can't measure speed. And as the README says, "taste is still taste."
+
+What we know for sure is smaller: it's free, it's MIT licensed, it's built on earlier projects like Impeccable, and developers are interested (about 1.8k stars on GitHub as of 1 December 2026).
+
+Which leaves the question. If AI-built apps get flagged and fixed by other AI, will "looks AI-made" stop meaning anything? Or will the real difference just move to the parts no tool can check, like whether anyone thought about the user?
+
+Links in reply 👇
