@@ -1,0 +1,86 @@
+=== VERSION 1: IMPROVED ===
+
+GTC Berlin 2026 in 2 Minutes
+
+"A one gigawatt AI factory costs about $50 billion."
+
+Jensen Huang said that on stage in Berlin in October. It's one of 11 lines in this video: his keynote plus the 10 top talks from NVIDIA GTC Berlin 2026, one quote from each.
+
+What the talks cover:
+
+• The keynote: AI factories, secure sandboxes for agents, and why every company will run open and closed models side by side
+• Open models you can inspect, adapt and own, with Thomas Wolf of Hugging Face
+• Agents that now learn by trying things inside real company systems
+• World models as "a time machine" for robots and physical AI
+• Guardrails, data access, and an "AI operator" agent that watches other agents
+• Small specialised models trained on synthetic data, then tested on cases they never saw
+• A robotics panel where "every company will have a zoo of robots"
+• The power, cooling and grid work behind gigawatt-scale AI factories
+
+It runs from power lines and racks all the way to how you test a single agent.
+
+All 11 are free to watch on NVIDIA On-Demand.
+
+Links in reply 👇
+
+
+=== VERSION 2: STORY ===
+
+Enterprises are getting ready to deploy billions of AI agents.
+
+A video in Jensen Huang's GTC Berlin keynote put the problem plainly: "Today, the only thing stopping an agent from misusing all that is asking it nicely."
+
+Most of the conference was about fixing that sentence.
+
+The keynote started with scale. One gigawatt AI factory, about $50 billion, land, power, cooling, "multiple acres".
+
+Then the 10 top talks took it from there.
+
+First the models. Thomas Wolf from Hugging Face on open models you can actually look inside. NVIDIA's Kari Briski and Justin Boitano on why open models let "every company, every country, every industry" build their own.
+
+Then the agents at work. They now learn by trying things inside real company systems, not just in robot labs. One NVIDIA speaker summed up the token growth this way: "this isn't token maxing. This is because agents are useful now."
+
+Then the guardrails. deepset showed an "AI operator", an agent whose job is to watch other agents in production. Claire Knight from n8n pointed out that most controls govern where data moves, while what the data means matters just as much.
+
+Then the robots. A panel with Sereact, Humanoid, Agile Robots, Wandelbots and Dexory, where one line stuck: "every company will have a zoo of robots."
+
+And under all of it, steel and power. Schneider Electric and NVIDIA on building AI factories when "every year we are coming up with a new generation".
+
+One quote from each talk, 2 minutes, in the video.
+
+The model launches get the headlines. Most of these talks were about trust, testing and electricity.
+
+Links in reply 👇
+
+
+=== VERSION 3: ETHAN MOLLICK STYLE ===
+
+What changes when AI stops being a chatbot and starts acting more like a new hire?
+
+That question sat under almost every talk at NVIDIA GTC Berlin 2026. The video has one quote from each of the 11 top sessions, Jensen Huang's keynote included.
+
+The new-hire comparison holds up surprisingly well.
+
+You give a new hire tools and access to company data. Right now, as the keynote put it, "the only thing stopping an agent from misusing all that is asking it nicely."
+
+So you train them. Several talks covered training smaller models on synthetic data, then testing them on situations they never saw, the way a good exam avoids questions from the textbook.
+
+You supervise them. deepset described an "AI operator", basically a manager agent that watches other agents while they work.
+
+And they learn on the job. Speakers described agents improving by trying things inside real company systems.
+
+Then there's the building they work in. A one gigawatt AI factory costs about $50 billion, per Huang. One NVIDIA engineer compared it to a race car: it feels promising on the first day at the track, but "getting it to running reliably every Sunday is a different story."
+
+Some caution is fair. This is NVIDIA's own conference, so the mood is optimistic by design, and many examples come from vendors and NVIDIA's internal use rather than independent studies.
+
+What we can say: the spending is enormous, open models are a priority in Europe, and companies on the robotics panel already have machines working in real settings.
+
+If agents really learn on the job like employees, who writes their performance review?
+
+Links in reply 👇
+
+
+=== FIRST REPLY (links) ===
+
+Watch all 11 talks free on NVIDIA On-Demand:
+https://www.nvidia.com/en-us/on-demand/playlist/playList-32a4628a-f5a3-4955-b4c1-2c2ff89d8685/
