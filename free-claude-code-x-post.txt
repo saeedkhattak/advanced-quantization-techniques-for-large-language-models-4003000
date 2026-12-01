@@ -18,7 +18,7 @@ If you just want to use it:
 
 • "Free" means the free tiers of those providers. The README claims over 1.3B free tokens a month across them, and says each provider sets its own limits, which can change.
 • When a request fails it can fall back to another provider. The README warns this can use up quota on more than one.
-• It isn't only for Claude Code. It works with 12 coding tools, including Codex, OpenCode, Cline and Aider.
+• It isn't only for Claude Code. It works with 12 coding tools: Claude Code, Codex, Pi, OpenCode, Cline, Hermes, DeepSeek Harness, Grok Build, Muse Code, Aider, Antigravity CLI and VS Code Chat. It also plugs into VS Code, JetBrains and Claude Desktop.
 
 If you build things: it's written in Python and speaks four APIs (Anthropic Messages, OpenAI Chat Completions, OpenAI Responses and Gemini). There are Telegram and Discord bots too, so you can start a task from your phone.
 
@@ -66,7 +66,7 @@ Two features stood out to me.
 
 First, tier mapping. Settings called MODEL_FABLE, MODEL_OPUS, MODEL_SONNET and MODEL_HAIKU let each Claude Code tier use a different model, and MODEL is the fallback for everything else.
 
-Second, it isn't tied to Claude Code. There are launchers for 12 harnesses: fcc-claude, fcc-codex, fcc-opencode, fcc-cline, fcc-aider and more.
+Second, it isn't tied to Claude Code. The README lists 12 harnesses: Claude Code, Codex, Pi, OpenCode, Cline, Hermes, DeepSeek Harness, Grok Build, Muse Code, Aider, Antigravity CLI and VS Code Chat. Most get their own launcher (fcc-claude, fcc-codex, fcc-pi, fcc-opencode, fcc-cline, fcc-hermes, fcc-dsh, fcc-grok, fcc-muse, fcc-aider, fcc-agy). There are integrations for VS Code, JetBrains and Claude Desktop too.
 
 Things to be careful about:
 
@@ -95,7 +95,7 @@ Roughly, the options look like this:
 • Anthropic-compatible endpoints: some providers expose one directly, so you don't need a proxy.
 • Free Claude Code (FCC): the one with the most stars right now, at 75.6k.
 
-FCC sits at the "all of them, and free where possible" end. It lists 61 providers, defaults to NVIDIA's Nemotron 3 Ultra on NIM, and claims 1.3B+ free tokens a month by pooling provider free tiers. It also works with 12 coding tools, including Codex, OpenCode, Cline and Aider. So it's really a router for any agent, with Claude Code as the headline.
+FCC sits at the "all of them, and free where possible" end. It lists 61 providers, defaults to NVIDIA's Nemotron 3 Ultra on NIM, and claims 1.3B+ free tokens a month by pooling provider free tiers. It also works with 12 coding tools: Claude Code, Codex, Pi, OpenCode, Cline, Hermes, DeepSeek Harness, Grok Build, Muse Code, Aider, Antigravity CLI and VS Code Chat. Grok Build being on that list is a nice touch, given it's the new name for Cursor. So it's really a router for any agent, with Claude Code as the headline.
 
 Why it matters: the harness is where developers build habits, with their commands, skills and workflows. If the harness works with any model, the model becomes something you swap based on price and quality on any given day.
 
