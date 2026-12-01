@@ -1,0 +1,185 @@
+=== 1. STORY ===
+
+Airgorah Quietly Stopped Wrapping Aircrack-ng
+
+If you've ever tested your own WiFi, you know the routine.
+
+airmon-ng to put the card in monitor mode. airodump-ng in one terminal. aireplay-ng in another. Then aircrack-ng on the capture file, and a lot of copy-pasting MAC addresses in between.
+
+Airgorah started in 2022 as a point-and-click app on top of that routine. Linux only, written in Rust, GTK4 interface, MIT license. It has about 7.3k stars on GitHub.
+
+The September release (v0.9.0) changed what's underneath.
+
+Scanning no longer calls airodump-ng. The app opens a raw socket on the monitor interface and decodes the 802.11 frames itself, using the libwifi and radiotap Rust crates. No libpcap.
+
+Deauth frames are injected natively too, so aireplay-ng and mdk4 are gone. Handshake detection moved in-house. airmon-ng was swapped for plain iw.
+
+aircrack-ng is now optional. The app only checks for it when you hit "crack".
+
+The same release added PMKID support, including asking an access point for a PMKID when no client is connected. WPA3-SAE PMKIDs aren't flagged as crackable, which is the correct call.
+
+A month earlier (v0.8.0) the app was split in two. The window runs as a normal user, so it works on Wayland. A small agent does the root work and asks for your password once through polkit.
+
+For users: fewer packages to install, and fewer moving parts that break between versions.
+
+For builders: it's a nice example of a GUI that grew out of shelling to other tools and into owning its core path.
+
+It isn't the only option. Wifite and airgeddon automate the same workflow from the terminal, and Fern WiFi Cracker is an older Python GUI.
+
+Caveats: you still need a card that supports monitor mode and packet injection. Cracking still uses aircrack-ng. And the README is blunt that it's only for networks you own. Attacking anyone else's is illegal almost everywhere.
+
+One more detail. Of the 39 non-bot commits since the previous major version, 25 credit Claude as a co-author in the commit message.
+
+Security tools are being rewritten by small teams with AI help, and this one got simpler to install because of it.
+
+Links in reply 👇
+
+
+=== 2. KARPATHY STYLE ===
+
+Airgorah v0.9.0: When The Wrapper Eats The Stack
+
+Airgorah is a Linux GUI for WiFi security testing (Rust, GTK4, MIT). For most of its life it was a front end. Click a button, it runs airodump-ng or aireplay-ng for you and parses what comes back.
+
+The September release is interesting for a boring reason. It removed most of those tools.
+
+Capture is now a raw AF_PACKET socket plus frame decoding in Rust (libwifi, radiotap crates). Deauth injection is native. Handshake detection is native. Monitor mode goes through iw. aircrack-ng is optional and only used for the cracking step.
+
+I think this is the more honest architecture. When your app's core loop is "spawn a process, write CSV, read the CSV back", every upstream format change is your bug. The commit that replaced airodump-ng calls that round-trip fragile, and I'd agree.
+
+An analogy: a wrapper is like ordering through a translator. It works, but you can only ask for what the translator knows how to say. Reading the radio frames yourself means you can ask for things nobody exposed, like soliciting a PMKID from an access point with no clients on it, which this release added.
+
+The other piece is privilege separation (v0.8.0). The window runs unprivileged and a small agent does the root work via polkit. It's dull and correct.
+
+One side note. 25 of the 39 non-bot commits since v0.7.4 list Claude as a co-author in the message. imo that's part of why a one-maintainer project can afford to replace its dependencies instead of living with them.
+
+What I'd want to see next: a test suite that replays recorded captures through the new engine, so you can see if it finds the same networks, clients and handshakes as airodump-ng did.
+
+Only use it on networks you own.
+
+Links in reply 👇
+
+
+=== 3. SIMON WILLISON STYLE ===
+
+Notes On Airgorah 0.9.0
+
+Airgorah is "a WiFi security auditing software that can capture nearby WiFi traffic, discover clients connected to access points, perform deauthentication attacks, capture handshakes and PMKIDs, and crack the password of access points." (from the README)
+
+Linux only. Rust, GTK4 interface, MIT license. About 7.3k GitHub stars as of 1 December 2026.
+
+v0.9.0 was tagged on 26 September 2026. Two things in it stood out to me.
+
+First, the capture engine. The commit that replaced airodump-ng says the agent "opens a raw AF_PACKET socket on the monitor interface, hops (or parks on) the requested channels, and folds every frame into the shared AP/client state the GUI polls." Frames are decoded with the libwifi and radiotap crates, "no libpcap is pulled in."
+
+The same release also dropped aireplay-ng, mdk4 and mergecap, and replaced airmon-ng with iw. aircrack-ng moved to an optional dependency, checked "on demand when the user starts a handshake decryption."
+
+Second, PMKID support. It detects, displays and cracks PMKIDs, and adds "active clientless PMKID solicitation". It deliberately doesn't flag WPA3-SAE PMKIDs as crackable.
+
+The earlier v0.8.0 (August 2026) split the app into an unprivileged GUI and a privileged airgorah-agent launched via polkit. The README says this means it "works under both X11 and Wayland."
+
+Things to be careful about:
+
+• You need a wireless card that supports monitor mode and packet injection.
+
+• The README: "Performing attacks on WiFi networks you are not owner of is illegal in almost all countries."
+
+• A new capture engine is new code. I haven't seen a comparison against airodump-ng output, so treat early results with some care.
+
+• Most commits since v0.7.4 credit Claude as co-author (25 of 39 non-bot commits). Worth knowing if you care how your security tools are written.
+
+Further reading is in the reply, including the commit that explains the capture engine.
+
+Links in reply 👇
+
+
+=== 4. SWYX STYLE ===
+
+WiFi Auditing Tools Are Going Native
+
+Almost every WiFi auditing tool you've used is really a front end for the aircrack-ng suite.
+
+Roughly how they line up:
+
+• aircrack-ng: the engine. Capture, inject, crack. All command line.
+• Wifite: Python, automates the attack flow in a terminal.
+• airgeddon: a Bash menu over many of the same tools.
+• Fern WiFi Cracker: Python/Qt GUI, also built on aircrack-ng.
+• Airgorah: Rust and GTK4 GUI. Since September, mostly its own engine.
+
+Airgorah's v0.9.0 is where it breaks from the pattern. Capture, deauth injection and handshake detection are now Rust code reading and writing 802.11 frames directly. airodump-ng, aireplay-ng, airmon-ng, mdk4 and mergecap are all gone. aircrack-ng is optional and only used to crack.
+
+It also added clientless PMKID solicitation, and since August it runs the GUI unprivileged with a polkit agent for root work. About 7.3k stars.
+
+My take: the wrapper era of security tooling is ending. Rewriting a capture engine used to be months of one person's evenings. 25 of the 39 non-bot commits since the last major version credit Claude as co-author. That changes what a solo maintainer can take on.
+
+Expect more old CLI suites to get eaten from the GUI side like this.
+
+As always: your own networks only. It's illegal otherwise in almost every country.
+
+Links in reply 👇
+
+
+=== 5. HAMEL HUSAIN STYLE ===
+
+Airgorah 0.9.0 Replaced Its Capture Engine. Check It Before You Trust It.
+
+Airgorah is a Linux GUI for testing WiFi you own. Rust, GTK4, MIT, about 7.3k stars.
+
+In v0.9.0 (September 2026) it stopped calling airodump-ng, aireplay-ng and airmon-ng. Capture, deauth and handshake detection are now its own Rust code. aircrack-ng is still used for cracking but is optional to install.
+
+What it gives you:
+
+• One window for scan, deauth, handshake and PMKID capture, and cracking.
+• Fewer system packages. The commit log drops five external tools.
+• Clientless PMKID solicitation.
+• An unprivileged GUI with a polkit agent doing the root work.
+
+What it doesn't give you:
+
+• Evidence that the new engine sees what the old tools saw. I couldn't find a published comparison.
+• A way around hardware. You still need a card with monitor mode and packet injection.
+• Anything for WPA3-SAE PMKIDs. It correctly doesn't flag them as crackable.
+
+Since the engine is new code, much of it written with an AI co-author per the commit trailers, I'd test it the boring way before relying on it:
+
+1. Set up a lab network you own, with a known password and two or three clients.
+2. Record a baseline with airodump-ng: networks, clients, channels.
+3. Run Airgorah on the same channels at the same time and diff the lists.
+4. Capture a handshake with each and confirm aircrack-ng cracks both.
+5. Read the raw captures for anything one tool missed.
+
+If those match, use the nicer tool.
+
+Never point it at a network you don't own. That's illegal almost everywhere.
+
+Links in reply 👇
+
+
+=== 6. ETHAN MOLLICK STYLE ===
+
+What Happens When A Hobby Security Tool Gets Rewritten With AI Help?
+
+Here's a small case worth watching.
+
+Airgorah is a free Linux app for testing the security of WiFi networks you own. It finds nearby networks, sees which devices are connected, and can test how strong the network password is.
+
+For years it worked like a remote control for older tools called aircrack-ng. Press a button in Airgorah, and it quietly typed the commands into those tools for you.
+
+In September 2026, version 0.9.0 replaced most of that. The app now listens to the radio traffic itself, the way the older tools did, instead of asking them. Installing it got simpler as a result.
+
+The project is mostly one maintainer. And 25 of the 39 human commits since the previous big version credit Claude as a co-author.
+
+There are two ways to read that.
+
+The hopeful one: small open-source projects can now take on work, like writing a packet capture engine, that used to need a team or a lot of time. Users get simpler, safer software. The app now runs without full admin rights and asks for them only when needed.
+
+The cautious one: this is security software, and new code hasn't had years of use yet. I couldn't find a public test comparing the new engine to the old tools.
+
+What we know for sure is limited. The changes are in the public commit history. The quality of the result is still an open question.
+
+And a reminder the project itself gives: using tools like this on networks you don't own is illegal in almost every country.
+
+If AI makes it cheap for one person to rebuild the tools under their app, which other old foundations will get rebuilt next, and who checks the new ones?
+
+Links in reply 👇
