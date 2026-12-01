@@ -1,10 +1,12 @@
 === VERSION 1: IMPROVED ===
 
-GTC Berlin 2026 in 2 Minutes
+GTC Berlin 2026 in 2 Minutes: The 10 Talks Every AI Engineer Should Hear
 
-"A one gigawatt AI factory costs about $50 billion."
+$50 billion AI factories. Agents that learn on the job. A "zoo of robots" in every company.
 
-Jensen Huang said that on stage in Berlin in October. It's one of 11 lines in this video: his keynote plus the 10 top talks from NVIDIA GTC Berlin 2026, one quote from each.
+Jensen Huang's keynote and the 10 top talks from NVIDIA GTC Berlin 2026, one quote from each, in 2 minutes.
+
+If you build models, ship agents, work on robots or run infrastructure, one of these is about your job.
 
 What the talks cover:
 
