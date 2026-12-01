@@ -1,0 +1,152 @@
+===== 1. STORY =====
+
+Claude Code Without Paying For Claude
+
+Claude Code is one of the most used coding agents around. It's also the one people grumble about paying for.
+
+A GitHub project called Free Claude Code now has 75.6k stars, and the name is a little misleading. You don't get free Claude. You get the Claude Code app running on other models.
+
+Here's how it works. You install a small server called FCC that runs on your own machine, at 127.0.0.1:8082. You point Claude Code at that address instead of Anthropic's. Every request Claude Code makes goes to FCC, FCC sends it on to the model you picked, and the answer comes back in the format Claude Code expects.
+
+The agent itself doesn't change. It still reads files, edits code and runs commands the same way. Only the model behind it is different.
+
+By default that model is NVIDIA's Nemotron 3 Ultra, served through NVIDIA NIM. The README lists 61 providers in total, from OpenRouter, Groq, DeepSeek and Gemini to local options like Ollama, LM Studio and llama.cpp. Anthropic is on the list too, if you bring your own paid key.
+
+You can also map Claude Code's model tiers (Fable, Opus, Sonnet, Haiku) to different models. A big one for the hard work, a small fast one for quick jobs.
+
+If you just want to use it:
+
+• "Free" means the free tiers of those providers. The README claims over 1.3B free tokens a month across them, and says each provider sets its own limits, which can change.
+• When a request fails it can fall back to another provider. The README warns this can use up quota on more than one.
+• It isn't only for Claude Code. It works with 12 coding tools, including Codex, OpenCode, Cline and Aider.
+
+If you build things: it's written in Python and speaks four APIs (Anthropic Messages, OpenAI Chat Completions, OpenAI Responses and Gemini). There are Telegram and Discord bots too, so you can start a task from your phone.
+
+It's not the first tool like this. claude-code-router, LiteLLM's proxy and Bifrost already route Claude Code to other models, and some providers offer Anthropic-compatible endpoints that need no proxy at all. FCC's pitch is having lots of providers and free tiers in one place.
+
+A few caveats. It's not affiliated with Anthropic. The license is AGPL-3.0. A free model isn't Claude, and the README itself says to pick models that handle tool calls well and have enough context. And your code goes to whichever provider you choose, so check their data terms first.
+
+The coding agent and the model inside it are coming apart. You pick the tool you like working in, then choose the model separately.
+
+Links in reply 👇
+
+
+===== 2. KARPATHY STYLE =====
+
+The Harness Is Becoming Separate From The Model
+
+Free Claude Code (75.6k stars on GitHub) is worth a look less for the "free" and more for what it says about how coding agents are built.
+
+A coding agent is really two things. One is the harness: the loop that reads your repo, decides which tool to call, edits files, runs tests and tries again. The other is the model that does the thinking at each step. Claude Code ships both together.
+
+FCC splits them. It's a local server that Claude Code talks to as if it were Anthropic's API, and it quietly forwards each request to a different model. NVIDIA's Nemotron 3 Ultra is the default, and the README lists 61 providers, local ones included.
+
+I think of it like a car and its engine. Claude Code is the car, with the steering, dashboard and seats you're used to. FCC lets you drop in a different engine without changing how you drive.
+
+The obvious catch is that the engine matters a lot. An agent loop is only as good as the model's tool calling and how much context it can hold, and the README says so directly. A weak model in a good harness still makes weak edits.
+
+imo the interesting question is how much of Claude Code's quality comes from the harness and how much from Claude. This kind of tool makes that testable.
+
+What I'd want to see: the same set of real coding tasks run through Claude Code with Claude and with two or three FCC models, with the pass rates side by side. The README doesn't have that.
+
+Links in reply 👇
+
+
+===== 3. SIMON WILLISON STYLE =====
+
+Notes On Free Claude Code
+
+Free Claude Code (FCC) is a Python server you run locally that lets coding tools use models from other providers. As of 1 December it has 75.6k stars and 1,309 commits on GitHub.
+
+The README's own summary: "Route any supported harness to models from any supported provider."
+
+It runs on 127.0.0.1:8082 and exposes four APIs: Anthropic Messages, OpenAI Chat Completions, OpenAI Responses and Gemini generateContent. Point Claude Code at it and it sends your requests to the model you've configured. The default is nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b.
+
+Two features stood out to me.
+
+First, tier mapping. Settings called MODEL_FABLE, MODEL_OPUS, MODEL_SONNET and MODEL_HAIKU let each Claude Code tier use a different model, and MODEL is the fallback for everything else.
+
+Second, it isn't tied to Claude Code. There are launchers for 12 harnesses: fcc-claude, fcc-codex, fcc-opencode, fcc-cline, fcc-aider and more.
+
+Things to be careful about:
+
+• The "free" part depends on providers' free tiers. The README says: "Free-tier availability and limits are controlled by each provider and may change."
+• Fallback has a cost. Quoting again: "A failed request may reach and consume usage from more than one provider before succeeding."
+• The install is a curl script piped to sh. Read the script before you run it.
+• "Up to 90% lower token usage" (using two other tools, RTK and Headroom) is the project's claim. I haven't seen it measured.
+• It's licensed AGPL-3.0-only and is "Not affiliated with or endorsed by Anthropic."
+
+If you want to compare, claude-code-router and LiteLLM's Claude Code tutorial do similar routing.
+
+Links in reply 👇
+
+
+===== 4. SWYX STYLE =====
+
+Coding Agents Are Turning Into Model-Agnostic Shells
+
+There's now a whole category of tools whose job is to run Claude Code on models that aren't Claude.
+
+Roughly, the options look like this:
+
+• claude-code-router: the early, widely used open-source local router.
+• LiteLLM: a general model gateway that has a Claude Code tutorial.
+• Bifrost: a gateway aimed at enterprises, with 20+ providers.
+• Anthropic-compatible endpoints: some providers expose one directly, so you don't need a proxy.
+• Free Claude Code (FCC): the one with the most stars right now, at 75.6k.
+
+FCC sits at the "all of them, and free where possible" end. It lists 61 providers, defaults to NVIDIA's Nemotron 3 Ultra on NIM, and claims 1.3B+ free tokens a month by pooling provider free tiers. It also works with 12 coding tools, including Codex, OpenCode, Cline and Aider. So it's really a router for any agent, with Claude Code as the headline.
+
+Why it matters: the harness is where developers build habits, with their commands, skills and workflows. If the harness works with any model, the model becomes something you swap based on price and quality on any given day.
+
+My guess is the agent harness becomes the sticky layer and models compete underneath it. The 75.6k stars suggest a lot of developers already want that.
+
+Links in reply 👇
+
+
+===== 5. HAMEL HUSAIN STYLE =====
+
+Before You Swap Claude Out Of Claude Code, Measure
+
+Free Claude Code is a popular local proxy (75.6k GitHub stars) that lets Claude Code run on other models. NVIDIA's Nemotron 3 Ultra is the default, and the README lists 61 providers.
+
+What it gives you: the Claude Code workflow you already know, pointed at cheaper or free models. You can map each tier (Fable, Opus, Sonnet, Haiku) to a different model, fall back automatically when a provider fails, and run local models through Ollama, LM Studio or llama.cpp.
+
+What it doesn't give you: any evidence that the agent still does your work well. The README has no benchmarks comparing models inside Claude Code. It even warns that local models need enough context for the system prompt and tool definitions, and that some OpenAI model IDs "cannot handle coding requests." The "up to 90% lower token usage" line is a claim, not a measurement.
+
+Changing the model under an agent is a regression risk, not a settings tweak. Treat it that way.
+
+A simple way to check before you switch:
+
+1. Pick 15 to 20 real tasks from your own repo, with a clear pass or fail (tests pass, the bug is fixed).
+2. Run them in Claude Code with Claude to get a baseline.
+3. Run the same tasks through FCC with each model you're considering.
+4. Compare pass rates, cost and time.
+5. Read the traces for the failures. Bad tool calls and lost context will show up there long before they show up in a number.
+
+If a free model passes your tasks, great, you've saved money. If not, you've found out cheaply.
+
+Links in reply 👇
+
+
+===== 6. ETHAN MOLLICK STYLE =====
+
+What Happens When The App Stops Caring Which AI Is Inside?
+
+Most people think of an AI tool as one thing. Claude Code is "Claude, but for coding." A popular open-source project suggests that's starting to change.
+
+It's called Free Claude Code, and it has 75.6k stars on GitHub. It lets you keep using the Claude Code app while swapping out the AI underneath. By default it uses a model from NVIDIA, and it can connect to 61 different providers, including free tiers and models running on your own computer.
+
+Think of a coffee machine that takes pods from any brand. The machine is the part you learn to use. The pods are what you pay for each time. This project turns Claude Code into a machine that takes anyone's pods.
+
+There's good news and less good news.
+
+On the plus side, people who can't afford a subscription can try a serious coding agent. The project says its pooled free tiers add up to over 1.3 billion tokens a month, though each provider sets its own limits.
+
+On the other side, the pod matters. A coding agent is only as good as the model making decisions inside it, and the project gives no comparison of how well each model does the work. Your code also goes to whichever provider you choose.
+
+What we actually know: lots of developers want this, the tool is open source (AGPL-3.0), and it's independent of Anthropic.
+
+If the tools we use every day stop caring which AI is inside, what will AI companies end up competing on?
+
+Links in reply 👇
