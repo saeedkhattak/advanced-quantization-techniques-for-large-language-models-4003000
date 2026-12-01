@@ -4,15 +4,17 @@ Free Claude Code Isn't Really About Claude Code
 
 "Free Claude Code" is a funny name for a project that lets you use Codex, Cline and Antigravity too.
 
-What clicked for me was realising I get to choose two things. Which coding tool do I want to work in? And which model do I want doing the work?
+Here's something many people miss about coding agents. Using one is really two choices, not one.
 
-The repo is a router. It connects 12 coding tools, often called harnesses, to models from 61 providers. So I can start in Claude Code, then open Codex and use the same model. Or I can stay in Claude Code and change the model behind it.
+The first is the tool you work in. The second is the model doing the work. Most tools sell them as a pair, so it's easy to think they're the same thing.
+
+This repo is a router that splits them. It connects 12 coding tools, often called harnesses, to models from 61 providers. So you can start in Claude Code, then open Codex and keep the same model. Or stay in Claude Code and change the model behind it.
 
 Under the hood it's a small server running on your own machine. Your coding tool talks to it as if it were the usual API, and it passes each request on to whichever model you picked.
 
 The 12 tools are Claude Code, Codex, Pi, OpenCode, Cline, Hermes, DeepSeek Harness, Grok Build, Muse Code, Aider, Antigravity CLI and VS Code Chat.
 
-So what's actually free? The router is. I can connect it to a model on my own machine or use a provider's free tier within its limits. Opening Claude Code doesn't give me free Opus or Fable, any more than opening Antigravity gives me unlimited Gemini. I still need access to whichever model I choose.
+So what's actually free? The router is. You can connect it to a model on your own machine or use a provider's free tier within its limits. Opening Claude Code doesn't give you free Opus or Fable, any more than opening Antigravity gives you unlimited Gemini. You still need access to whichever model you choose.
 
 A couple of things worth knowing. It's open source under AGPL-3.0 and isn't affiliated with Anthropic. The README says each provider sets its own free-tier limits and they can change. And the model you pick sees your code, so read that provider's data terms.
 
