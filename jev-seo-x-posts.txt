@@ -1,0 +1,194 @@
+===== 1. STORY =====
+
+jev-seo: A Full SEO Audit From One URL, for About a Cent
+
+You've seen the SEO audit that arrives as a 40-page PDF.
+
+Half of it is template. "Improve your meta descriptions." "Add more content." No page names, no evidence, no idea what to fix first.
+
+jev-seo is an open-source tool that tries to do the opposite.
+
+You give it one homepage URL. It crawls the real site, checks it against 52 rules tied to Google Search Central, measures Core Web Vitals, and then asks an AI model typed questions about every page.
+
+Then it ranks the fixes and hands you three files: a designed PDF for the client, an Excel tracker for the work, and a Markdown report.
+
+Here's how a run goes.
+
+The crawl checks robots.txt, sitemaps, redirects, broken links, canonicals, structured data and pages that only load with JavaScript. It also checks AI crawler access and llms.txt.
+
+Then comes the interesting part. Instead of asking a chatbot "what do you think of this page?", it asks Jev, a model from TypeSafe AI, fixed questions with fixed answer types. What type of page is this? What's the search intent? Is it helpful? Is it specific? Does the title fit?
+
+Jev doesn't write prose. It returns typed answers with probabilities, and the tool keeps those probabilities. Answers Jev isn't confident about are marked "to verify" in every report.
+
+Code, not the model, scores and ranks the fixes. Each one has an ID, priority, impact, effort, evidence, a fix and an official source.
+
+For people who run websites, the cost is the surprise. The standard mode needs no SEO subscription and costs about a cent in Jev per site. An optional --full mode adds rankings, keywords and backlinks from DataForSEO for about $0.30.
+
+For builders, it runs as a Claude Code skill (/jev-seo https://example.com) or from the command line. Both paid APIs have hard budget caps, and every call goes into a cost ledger in the report.
+
+It comes from Daniel Agrici, who also made claude-seo, a larger Claude Code SEO plugin with many sub-skills. jev-seo is narrower: one audit, judged by one small model.
+
+A few caveats.
+
+The trust numbers are the author's own. Jev was checked against a "blind second judge", but that judge is another model, not a human. The README says so plainly: it shows Jev is "consistent and reasonable, not that it is right."
+
+Large sites are sampled at 60 pages by default. And it doesn't track rankings or traffic over time. It's not a replacement for Search Console.
+
+It's MIT licensed, first released on 22 September 2026, and had about 1.1k stars as of 2 December 2026.
+
+The bigger point: AI is most useful in audits when it answers narrow questions, and code does the adding up.
+
+Links in reply 👇
+
+
+===== 2. KARPATHY STYLE =====
+
+jev-seo and the Case for Asking Models Smaller Questions
+
+jev-seo is an open-source SEO audit tool. Give it a homepage URL and it gives you a ranked list of fixes as a PDF, a spreadsheet and Markdown.
+
+The SEO part is fine. The interesting part is how it uses the model.
+
+Most "AI SEO" tools paste a page into a chat model and ask for an opinion. You get a nice paragraph and no way to check it.
+
+jev-seo splits the job.
+
+Code does everything that can be counted. 52 rules for crawl, indexing, links, structured data and performance. Core Web Vitals from Google's PageSpeed API. Scoring and ranking.
+
+The model only does the part that needs judgement. And even there, it gets typed questions: page type, search intent, helpfulness, specificity, does the title fit. Jev, the TypeSafe model it uses, returns an answer with probabilities and no prose.
+
+I think that's the right shape. A typed answer with a confidence score is something you can test, threshold and compare across runs. A paragraph isn't.
+
+Rough analogy: you don't ask an inspector to write an essay about your house. You give them a checklist, and the engineer does the maths afterwards.
+
+It also makes it cheap. The README puts Jev at about $0.00015 per page, so about a cent per site.
+
+What I'd still want to know:
+
+The repeatability numbers look good (same 59 pages twice, scores moved 0.03 or less on average). But the accuracy check uses a second model as the judge, not people. The author says this shows Jev is "consistent and reasonable, not that it is right."
+
+So I'd want a set of pages labelled by actual SEO people, and Jev's answers scored against it. That's the missing piece.
+
+MIT licensed. About 1.1k stars as of 2 December 2026.
+
+Links in reply 👇
+
+
+===== 3. SIMON WILLISON STYLE =====
+
+Notes on jev-seo
+
+jev-seo is an MIT-licensed tool by Daniel Agrici. The README describes it as "a live SEO audit for any website, from one homepage URL."
+
+It's Python 3.10+, runs from the command line or as a Claude Code skill, and outputs a PDF, an XLSX action tracker and a Markdown report, "all built from the same data" (one audit.json file). Version 0.1.0 shipped on 22 September 2026.
+
+Two things stand out.
+
+It keeps the model on a short leash. Judgement calls go to Jev, a TypeSafe AI model that answers typed questions instead of writing text: 13 questions per page and 5 per site. Scoring is done in code. The README says scores "rank work; they never predict rankings or traffic."
+
+It's careful about cost and missing data. Both paid APIs have hard caps (--jev-budget defaults to $0.25, --dfs-budget to $1.00), checked before every request. If there's no TypeSafe key, the audit still runs, marks the Jev sections "not assessed" and labels the score a partial audit.
+
+Costs as stated in the README: about a cent per site for Jev, and about $0.30 per site for the optional --full mode with DataForSEO rankings, keywords and backlinks. Crawl, rules and rendering run locally for free.
+
+Things to be careful about:
+
+• The evaluation is self-reported and the "blind second judge" is "a separate model, not a human."
+• Large sites are sampled at 60 pages by default.
+• "Jev thresholds are not yet tuned against human labels."
+• DataForSEO volumes and traffic are estimates.
+• The README is direct about scope: "This is an evidence tool, not a rank tracker or a replacement for Search Console."
+
+Jev itself is new. TypeSafe released it in September 2026, and its speed and accuracy figures are vendor-reported so far.
+
+The full example audit, of claude-seo.md, is in the repo's examples folder if you want to see the output before installing.
+
+Links in reply 👇
+
+
+===== 4. SWYX STYLE =====
+
+SEO Audits Are Becoming Agent Skills. jev-seo Takes the Cheapest Route
+
+There's a fast-growing shelf of SEO tools built for coding agents rather than dashboards.
+
+Roughly how it splits:
+
+• Big all-in-one plugins, like claude-seo (same author): many sub-skills and agents covering technical SEO, content quality, schema and AI search.
+• Paid SEO platforms with APIs, like DataForSEO, that agents call for rankings and backlinks.
+• Chat-model audits: paste a page into an LLM and ask for advice. Cheap to build, hard to trust.
+• jev-seo: deterministic rules plus a small typed-judgement model, packaged as one Claude Code skill.
+
+That last design is where it's interesting.
+
+jev-seo crawls the site, runs 52 rules tied to Google Search Central, pulls Core Web Vitals, then sends typed questions to Jev, TypeSafe AI's "System One" model. Jev returns answers with probabilities, not paragraphs. Code ranks the fixes.
+
+The cost difference is big. About a cent per site in Jev for the standard audit. About $0.30 if you add DataForSEO data with --full.
+
+It's young. First release on 22 September 2026, version 0.1.1, about 1.1k stars as of 2 December. The trust checks are self-reported and use a second model as judge, not human SEOs.
+
+My take: this pattern (rules for facts, a tiny classifier-style model for judgement, code for scoring) will spread well beyond SEO. Anything that looks like an audit, a compliance check or a review queue is a candidate. The expensive chat model becomes the last step, writing the summary, not the thing doing the checking.
+
+Links in reply 👇
+
+
+===== 5. HAMEL HUSAIN STYLE =====
+
+jev-seo Tells You How Far to Trust It. Read That Section First
+
+jev-seo is a new open-source SEO audit tool. One homepage URL in, a ranked list of fixes out, as PDF, XLSX and Markdown.
+
+What it gives you:
+
+• A real crawl with 52 rules tied to Google Search Central.
+• Core Web Vitals from the PageSpeed Insights API.
+• Typed judgements from Jev (TypeSafe AI) on every page: page type, intent, helpfulness, specificity, title fit. Answers come with probabilities, and low-confidence ones are marked "to verify".
+• Every fix with evidence, an official source, impact and effort.
+• Hard budget caps and a cost ledger. About a cent per site in Jev.
+
+What it doesn't give you:
+
+• Human-checked accuracy. The "blind second judge" is another model.
+• Tuned thresholds. The README says they're "not yet tuned against human labels."
+• Full coverage of big sites. It samples 60 pages by default.
+• Rankings or traffic over time.
+
+To its credit, the author published an evaluation file. Rule facts re-fetched independently all matched. PageSpeed re-runs were identical. Jev on the same 59 pages twice moved 0.03 or less on average. Against the second model, helpfulness and specificity agreed 28/29 on answers Jev marked decisive.
+
+That's a good start. It measures consistency, though, not correctness.
+
+If you want to rely on it for client work:
+
+1. Pick 20 to 30 pages from sites you know well.
+2. Label page type, intent and helpfulness yourself, before running the tool.
+3. Run jev-seo on the same pages.
+4. Compare your labels with Jev's answers, and look hardest at the "decisive" ones.
+5. Read every page where you disagree, and decide whether the question or the threshold is wrong.
+
+An hour of that tells you more than any README table.
+
+MIT licensed. Runs as a Claude Code skill or from the command line.
+
+Links in reply 👇
+
+
+===== 6. ETHAN MOLLICK STYLE =====
+
+What Happens When an SEO Audit Costs About a Cent?
+
+For years, a proper website audit meant paying a consultant or a monthly subscription. A new open-source tool called jev-seo says it can do a solid first pass for about a cent.
+
+You give it your homepage address. It visits the site the way Google would, checks it against 52 rules based on Google's own guidance, measures how fast the pages load, and then asks an AI model short, fixed questions about each page.
+
+Think of it like a home inspection. The measuring tape and the checklist do most of the work. The inspector's judgement only comes in for things you can't measure, like whether a room feels useful.
+
+That's how the AI is used here. It doesn't write opinions. It answers narrow questions, such as "what is this page for?" or "is it helpful?", and says how sure it is. When it isn't sure, the report says "to verify".
+
+You get a PDF you could hand to a client, a spreadsheet of fixes, and a simple text report.
+
+There are good reasons for caution. The tool is only a few months old (first release on 22 September 2026). Its accuracy was checked by comparing the AI with another AI, not with human experts. The author says this shows the model is "consistent and reasonable, not that it is right." It also only looks at 60 pages of a large site by default.
+
+What we know is smaller: it's free and open source, the AI part costs very little, and it's honest about its limits.
+
+Which raises a question for small businesses and agencies alike. If the first 80% of an audit costs a cent, what will people pay an SEO expert for next?
+
+Links in reply 👇
