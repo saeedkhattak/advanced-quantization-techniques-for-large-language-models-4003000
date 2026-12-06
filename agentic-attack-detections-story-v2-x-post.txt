@@ -1,0 +1,43 @@
+Same Attacks. Faster Attackers.
+
+Picture an intruder who never stops for coffee. Every step starts the moment the last one ends.
+
+That's no longer a thought experiment.
+
+On November 30, CISA said it has seen attackers using AI agent frameworks to break into networks, including in incidents at US federal civilian agencies. It named five of them: ARTEX, Cairn, PentAGI, HexStrike and Cyber Strike AI.
+
+The idea is simple. You give the tool a target. AI agents plan the attack, run real hacking tools, read what comes back and decide what to do next.
+
+There's one line in the alert I keep coming back to. CISA says these frameworks "do not change the tactics, techniques, and procedures" attackers use.
+
+So the break-in looks the same as always. It just happens much faster.
+
+And speed leaves marks.
+
+That's the bet behind agentic-attack-detections, a free, MIT-licensed project on GitHub from the security company ThreatDefence.
+
+It has rules for dozens of these frameworks, written for the tools most security teams already run: Microsoft Sentinel and Defender XDR, Splunk, Elastic, Suricata, Zeek, Sigma and YARA. It also ships more than 1,800 indicators, and each one tells you which report it came from.
+
+The clever part isn't the list of tools, though. It's a folder called behaviors, and it doesn't care which framework the attacker picked.
+
+One rule fires when a hacking tool is launched by an AI coding assistant like Claude Code, Codex or Qwen Code. Another fires when a server suddenly starts talking to model APIs such as DeepSeek, Kimi or OpenRouter.
+
+My favourite works like a speed camera. Three or more alerts, covering three or more stages of an attack, on the same machine, inside 15 minutes. Agents chain steps quickly, and that's exactly the pattern it's built to catch.
+
+If you run a SOC, switch those behavior rules on in alert mode first, not block mode. The README warns that legitimate testers use these frameworks too, so blocking could stop your own penetration test.
+
+If you build agents, this is worth a moment of thought. The way your tool names itself, the processes it starts and the APIs it calls are turning into detection signatures. In the project's quick-start demo, the very first alert to fire is ARTEX's own user agent.
+
+Now for the part most posts will skip.
+
+Most of these rules were written by reading each framework's source code. The frameworks weren't actually run, apart from ARTEX in a lab. The README says it in plain words: "No rule has been tested against a captured intrusion."
+
+So treat it as a strong starting point, not a finished shield.
+
+It isn't the only effort, either. Elastic announced 143 AI security rules on November 23, but those focus on coding agents, MCP and AI platforms rather than attack frameworks. SOCFortress keeps Wazuh rules for these attacks too.
+
+The project is moving quickly. Version 2.14.0 came out on December 6, and it already has about 1.2k stars.
+
+Attackers have agents now. The good news is that agents leave fingerprints, and defenders have started writing them down.
+
+Links in reply 👇
