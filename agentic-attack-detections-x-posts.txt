@@ -1,0 +1,177 @@
+=== 1. STORY ===
+
+CISA Says Attackers Are Using AI Agent Frameworks. This Free Repo Helps You Spot Them
+
+On November 30, CISA published an alert with a list of names most security teams had never seen in a government document: ARTEX, Cairn, PentAGI, HexStrike, Cyber Strike AI.
+
+They're agentic offensive frameworks. You point one at a target, and AI agents plan the intrusion, run real attack tools, read the output and keep going.
+
+CISA says it has seen threat actors use them "to increase the speed and scale of intrusions", including in incidents at US federal civilian agencies.
+
+One line in that alert is worth reading twice. These frameworks "do not change the tactics, techniques, and procedures" attackers use. Same moves. Just faster.
+
+So how do you catch them?
+
+ThreatDefence has put an open answer on GitHub: agentic-attack-detections, MIT licensed. Inside:
+
+• Hunts and rules for dozens of named frameworks, with ARTEX covered most deeply
+• Formats for most SOC stacks: KQL for Sentinel and Defender XDR, Sigma, Suricata, Zeek, YARA, Splunk and Elastic
+• More than 1,800 indicators, each one naming the report it came from
+• A STIX 2.1 feed for MISP and OpenCTI
+
+The most useful folder might be the one that doesn't care which framework is used. It's called behaviors, and it looks for things like an attack tool started as a child of an AI coding CLI (Claude Code, Codex, Qwen Code), or a server that suddenly starts calling model APIs like DeepSeek, Kimi or OpenRouter.
+
+One rule works like a speed trap: three or more alerts across three or more ATT&CK tactics on one host within 15 minutes. Agents chain steps quickly, and that's exactly the pattern it catches.
+
+For defenders, start with those behavior rules in alert mode, not block mode. The README warns: "Legitimate testers use these frameworks too, so a drop can block your own penetration test."
+
+For people building agents, notice what's happening. Your tool's user agent, process tree and API calls are becoming detection signatures. In the quick-start, the first alert that fires is ARTEX's own user agent string.
+
+Now the caveat, and it's a big one. Most framework rules were written by reading each framework's source code at a named commit. The frameworks themselves weren't run, apart from ARTEX in a lab. The README says it plainly: "No rule has been tested against a captured intrusion."
+
+It isn't the only work here either. Elastic announced 143 AI security rules on November 23, aimed at coding agents, MCP and LLM platforms rather than attack frameworks. SOCFortress maintains Wazuh rules for these frameworks.
+
+The repo moves fast: version 2.14.0 landed on December 6, and it has about 1.2k stars.
+
+Attackers got agents. Defenders are now writing rules for the agents' fingerprints, and for the moment those rules are a starting point, not a finished product.
+
+Links in reply 👇
+
+
+=== 2. KARPATHY STYLE ===
+
+What Makes an AI Attacker Detectable
+
+Been thinking about the CISA alert from November 30 on agentic offensive frameworks (ARTEX, Cairn, PentAGI, HexStrike, Cyber Strike AI).
+
+The sentence that stuck with me: these frameworks "do not change the tactics, techniques, and procedures" attackers use.
+
+So the attack is the same. What changes is who's driving.
+
+That's why I think the open repo ThreatDefence published, agentic-attack-detections, is interesting less for its signature lists and more for one small folder called behaviors.
+
+A signature catches a specific tool. ARTEX sends a user agent like artex-<role>/1.0, so you write a rule for that string. Fine, until someone edits one line.
+
+A behavior catches the driver. The repo looks for an attack tool whose parent process is an AI coding CLI like Claude Code or Codex. A server that starts calling DeepSeek or OpenRouter. And the neatest one, three or more alerts across three or more ATT&CK tactics on one host within 15 minutes.
+
+Think of a speedrunner. Same levels, same jumps as everyone else. You don't spot them by the moves, you spot them by the clock.
+
+Agents have a tempo and a process tree. Those are hard to hide without making the agent slower or clumsier, which is the point of using one. (That last bit is my inference, not a claim from the repo.)
+
+The honest state of things: most framework rules were written from reading source code, not from watching the frameworks run, and the README says "No rule has been tested against a captured intrusion."
+
+What I'd want to see next: someone running these frameworks against a lab network for a week, publishing the traffic, and reporting how often the behavior rules fire compared with the signatures. That number would tell us which approach actually holds up.
+
+Links in reply 👇
+
+
+=== 3. SIMON WILLISON STYLE ===
+
+Notes on ThreatDefence/agentic-attack-detections
+
+This is an MIT-licensed GitHub repo of detection content for what CISA now calls agentic offensive frameworks: tools that, in the README's words, "hand an intrusion to AI agents".
+
+Context: CISA's alert on November 30 says it "has observed cyber threat actors using agentic offensive frameworks (AOFs), such as ARTEX, Cairn, PentAGI, HexStrike, and Cyber Strike AI". The repo was previously called artex-detections and has grown well past ARTEX.
+
+What you get:
+• KQL hunts and Sentinel analytics rules, plus a watchlist
+• Sigma, Suricata, Zeek, YARA
+• A Splunk app and an Elastic NDJSON import (rules ship disabled)
+• STIX 2.1 for MISP and OpenCTI, and WAF rules
+• iocs/indicators.csv with more than 1,800 indicators, each with a source and confidence
+
+Two things stand out.
+
+First, the behaviors folder works across frameworks. Rules include an attack tool launched under an AI agent CLI (it names Claude Code, Qwen Code, Kimi CLI, Codex and opencode), and a chain-speed rule: three or more rules across three or more ATT&CK tactics on one host within 15 minutes.
+
+Second, the quick-start is reproducible. Clone, run Suricata against a sample pcap, and you should see a line ending "TD ARTEX user agent artex-<role>/1.0".
+
+Things to be careful about, all from the README itself:
+• "Most framework rules come from reading the framework's code at a named commit." The frameworks weren't run, except ARTEX in a lab.
+• "No rule has been tested against a captured intrusion."
+• That sample pcap is test traffic "written from the framework source code and published reports", not a recording of a real attack.
+• "Treat every rule as experimental until it has run on your own data."
+
+The README is unusually upfront about all this. "A match is a lead, not a verdict" is a good line for any detection pack.
+
+Further reading: the CISA alert, ThreatDefence's ARTEX advisory, and Elastic's November 23 post on its 143 AI security rules, which cover a different problem (coding agents, MCP, LLM platforms).
+
+Links in reply 👇
+
+
+=== 4. SWYX STYLE ===
+
+Detection Engineering for AI Attackers Just Became Its Own Category
+
+On November 30, CISA gave it a name: agentic offensive frameworks, or AOFs. Tools that hand an intrusion to AI agents. The alert names ARTEX, Cairn, PentAGI, HexStrike and Cyber Strike AI.
+
+Here's who is working on the defence side right now:
+
+• CISA: the warning. Observed AOF use in incidents at US federal civilian agencies, and says the TTPs don't change, only the speed and scale.
+• Elastic: 143 AI security rules announced November 23, focused on coding agents, MCP servers and LLM platforms. Defending your own agents, mostly.
+• SOCFortress: Wazuh rules for agentic attacks.
+• ThreatDefence: agentic-attack-detections, an MIT-licensed pack aimed squarely at the attack frameworks.
+
+That last one is the interesting shape. It ships the same detections in KQL, Sigma, Suricata, Zeek, YARA, Splunk and Elastic, plus a STIX 2.1 feed and more than 1,800 sourced indicators. It covers dozens of named frameworks, each with its own folder, plus a behaviors folder for anything agent-shaped.
+
+It's growing quickly. About 1.2k stars, version 2.14.0 on December 6.
+
+The catch: most rules were written from source code review. The README says "No rule has been tested against a captured intrusion."
+
+My take: offensive agent frameworks are going to be tracked the way malware families are. One folder per family, signatures that age fast, and a smaller set of behavior rules that last. The teams that win will be the ones that invest in the behavior layer, because a framework can change its user agent in a commit. It can't easily stop being fast.
+
+Links in reply 👇
+
+
+=== 5. HAMEL HUSAIN STYLE ===
+
+Before You Deploy an AI Attack Detection Pack, Measure It
+
+ThreatDefence released agentic-attack-detections, an MIT-licensed repo of rules for agentic offensive frameworks like ARTEX, Cairn, PentAGI and HexStrike. CISA's November 30 alert says attackers are already using these.
+
+It's a good resource. It's also not something to switch on and walk away from.
+
+What it gives you:
+• Rules in the formats you already run: KQL for Sentinel and Defender XDR, Sigma, Suricata, Zeek, YARA, Splunk, Elastic
+• More than 1,800 indicators, each tied to a source
+• A behaviors folder that targets agent activity in general, like attack tools launched from an AI coding CLI, or 3+ ATT&CK tactics on one host within 15 minutes
+• Real test plumbing: CI runs Suricata, Sigma and KQL tests on every push, and Suricata is tested on 7.0.3 and 8.0.8
+
+What it doesn't give you:
+• Evidence on real attacks. The README says "No rule has been tested against a captured intrusion."
+• Evidence on real traffic for most rules. Version 2.7.0 ran over 30 days of production telemetry, but "Most of today's rules were added after it."
+• Ground truth for most frameworks. Rules come from reading source code; only ARTEX was run, in a lab.
+
+So treat it like any model you didn't train. Evaluate it on your data.
+
+A simple recipe:
+1. Replay the sample pcap from the quick-start and confirm the alerts fire in your pipeline, not just on the command line.
+2. Run the behaviors rules in alert mode over 30 days of your own logs. That's your false-positive baseline.
+3. Read every alert by hand for the first week. Write down why each one fired.
+4. Tag your own pentests and red team runs. The README warns that legitimate testers use these frameworks too.
+5. Only then pick the rules you trust enough to page someone at 3am.
+
+The README's own line says it best: "A match is a lead, not a verdict."
+
+Links in reply 👇
+
+
+=== 6. ETHAN MOLLICK STYLE ===
+
+What Happens When Hackers Get AI Assistants Too?
+
+We spend a lot of time asking how AI will help office workers. On November 30, the US cybersecurity agency CISA answered a darker version of that question.
+
+It said it has seen attackers using "agentic offensive frameworks", software where AI agents carry out much of a break-in on their own. It named ARTEX, Cairn, PentAGI, HexStrike and Cyber Strike AI, and said these tools are being used "to increase the speed and scale of intrusions", including against US federal agencies.
+
+Here's the reassuring half. CISA says these frameworks don't change what attackers do. Same tricks, same weak spots. Picture a burglar who sends a robot to try every door in the street. The doors are the same. There are just far more attempts, far faster.
+
+That gives defenders something to look for. A security company called ThreatDefence has published a free, open collection of detection rules on GitHub. Some look for the specific tools. Others look for behaviour, like an AI coding assistant on a server suddenly launching hacking tools, or a single machine racing through three or more stages of an attack within 15 minutes.
+
+Here's the less reassuring half. The authors are unusually honest about the limits. Most rules were written by reading each tool's code, not by watching it attack. In their words: "No rule has been tested against a captured intrusion."
+
+So what do we actually know? Government responders say this is happening. Defenders are building countermeasures in the open, quickly, and sharing them. And nobody yet has strong evidence about how well those countermeasures work.
+
+That leaves a question for everyone, not just security teams. If both attack and defence become a contest between AI agents, does the advantage go to whoever moves fastest, or to whoever shares what they learn?
+
+Links in reply 👇
