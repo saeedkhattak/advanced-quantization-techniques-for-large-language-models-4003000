@@ -1,0 +1,57 @@
+Same Attacks. Faster Attackers.
+
+Picture an intruder who never stops for coffee. Every step starts the moment the last one ends.
+
+That's no longer a thought experiment.
+
+On November 30, CISA said it has seen attackers using AI agent frameworks to break into networks, including in incidents at US federal civilian agencies. It named five: ARTEX, Cairn, PentAGI, HexStrike and Cyber Strike AI.
+
+The idea is simple. You give the tool a target. AI agents plan the attack, run real hacking tools, read what comes back and decide the next move.
+
+One line in the alert deserves more attention. CISA says these frameworks "do not change the tactics, techniques, and procedures" attackers use.
+
+So the break-in looks the same as always. It just happens much faster.
+
+And speed leaves marks.
+
+That's the idea behind agentic-attack-detections, a free, MIT-licensed project on GitHub from the security company ThreatDefence.
+
+So what does it actually do?
+
+It's not an app you install, and it's not antivirus. It's a rulebook.
+
+Companies with a security team already run tools that watch their networks and computers, like Splunk, Microsoft Sentinel or Suricata. Think of them as CCTV. They see everything, but someone has to tell them what counts as suspicious.
+
+This project tells them. You load its rules into the tools you already have, and they raise an alarm when they spot the fingerprints of an AI attack framework. Then your team decides what to do.
+
+The rules come in the formats most security teams use: Sentinel and Defender XDR, Splunk, Elastic, Suricata, Zeek, Sigma and YARA. Between them they cover dozens of these frameworks.
+
+There are two kinds of fingerprints.
+
+The first is the tool itself. Each framework has habits. ARTEX, for example, labels its web requests with its own name. The project also lists more than 1,800 known clues, like addresses tied to these tools, and each one says which report it came from.
+
+The second kind matters more, because it works whichever tool the attacker picked. It looks at behaviour.
+
+One rule fires when a hacking tool is launched by an AI coding assistant like Claude Code, Codex or Qwen Code. Another fires when a server suddenly starts talking to AI model services like DeepSeek, Kimi or OpenRouter.
+
+And one works like a speed camera: three or more stages of an attack, on the same machine, inside 15 minutes. Agents chain steps quickly, and that's the pattern it's built to catch.
+
+Does it block attacks? Mostly, no. It warns. A person still has to look and respond.
+
+It can block some traffic if you switch that on, through Suricata or through web firewalls on Cloudflare, AWS and Azure. But the authors suggest starting with alerts only. Real penetration testers use these same frameworks, so blocking could stop your own security test.
+
+If you build agents, there's a lesson here too. The way your tool names itself, the programs it starts and the services it calls are becoming things defenders look for.
+
+Now for the part most posts will skip.
+
+Most of these rules were written by reading each framework's source code. The frameworks weren't actually run, apart from ARTEX in a lab. The README says it plainly: "No rule has been tested against a captured intrusion."
+
+So treat it as a strong starting point, not a finished shield.
+
+It isn't the only effort, either. Elastic announced 143 AI security rules on November 23, though those focus on coding agents, MCP and AI platforms rather than attack frameworks. SOCFortress keeps Wazuh rules for these attacks too.
+
+The project is moving quickly. Version 2.14.0 came out on December 6, and it already has about 1.2k stars.
+
+Attackers have agents now. The good news is that agents leave fingerprints, and defenders have started writing them down.
+
+Links in reply 👇
