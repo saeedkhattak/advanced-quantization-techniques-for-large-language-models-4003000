@@ -1,0 +1,44 @@
+The Man Who Burned $50,000 of Claude in One Month on a $200 Plan
+
+Summer 2025. Claude Code users were paying $200 a month for the Max plan and treating it like an all-you-can-eat buffet.
+
+Then someone built a public scoreboard for it.
+
+It was called Claude Count. You installed a small hook, and every time a Claude Code session ended, it uploaded your token count. Not your prompts. Not your code. Just the number.
+
+The name at the top surprised a lot of people.
+
+Liu Xiaopai. Based in Beijing, born in 1987, spent years as a product manager at Cheetah Mobile. He says he isn't especially gifted. He just gets a little better at Claude Code every day.
+
+His numbers on the board:
+• Over 14.6 billion tokens in total
+• Worth more than $70,000 at API prices
+• 7.7 billion of those in a single month, worth over $50,000
+
+All on a $200 subscription.
+
+So how do you burn that much? He explained it himself.
+
+He runs Claude Code on many projects at once, and he hands it long jobs before bed. One example he gave: write down a product idea and a list of competitors, have Claude come up with 10,000 domain names and check which ones are free, then go to sleep. The results are waiting five or six hours later.
+
+When people said he must be working 24 hours a day, his answer was: "I sleep. My Claude Code doesn't."
+
+The internet did what the internet does. Chinese tech media called him 榜一大哥, "Big Brother #1", the slang for the top tipper in a livestream. One widely shared headline said he forced Claude to bring in rate limits overnight.
+
+The real timeline is a bit less dramatic. In late July 2025, Anthropic announced weekly limits for Claude Code, starting at the end of August. Its explanation mentioned one user who ran up tens of thousands of dollars of model usage on a $200 plan. It never named anyone. The link to Liu came from the media and the crowd, not from Anthropic.
+
+His reply to the critics: "I didn't crack or bypass the limits. I just used them to the max within the rules." He also joked that Anthropic should be paying him an advertising fee.
+
+And the tokens did turn into products. He says he runs one or two dozen paid apps, including Fast3D, a text and image to 3D tool he built entirely with Claude Code. By his own numbers, the apps bring in around $1 million a year, and his courses bring in more than 10 million yuan on top.
+
+For regular users, the takeaway from all this is about pricing. Flat-rate AI plans are priced for normal use. When a handful of people run agents all night, the plan changes for everyone. That's where weekly limits come from.
+
+For builders, his most useful line has nothing to do with the leaderboard. In a November 2025 interview he said: "If you consume 10x the tokens of someone else, your output might only be 2x theirs, not 10x."
+
+More agents help. They don't multiply you.
+
+A few caveats. The leaderboard was a community project, not Anthropic's data, and Liu said about half of his uploads failed, so his real total may be higher. The revenue figures are his own and unaudited. And this is a 2025 story: by November he said $50,000 months weren't possible anymore, and he was thinking about switching to Zhipu's GLM-4.6.
+
+The scoreboard turned him into a meme. What it actually showed was a former product manager using a $200 subscription to run a whole stack of paying products, mostly while he slept.
+
+Links in reply 👇
