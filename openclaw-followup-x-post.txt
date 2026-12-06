@@ -1,0 +1,35 @@
+The Leaderboard Everyone Screenshotted Had a Bigger Story at #3
+
+Last time I wrote about Liu Xiaopai, the Beijing developer who used $50,000 of Claude in a month on a $200 plan.
+
+The screenshot that went around in summer 2025 showed the Claude Count leaderboard, last 30 days:
+
+• #1 @bourneliu66: 6.06 billion tokens, $49,483
+• #2 @MrCriso: 11.49 billion tokens, $20,443
+• #3 @steipete: 6.78 billion tokens, $13,841
+
+Everyone looked at #1. Almost nobody looked at #3.
+
+@steipete is Peter Steinberger. He had already built PSPDFKit, a PDF software company. That summer he was spending his days, and a lot of tokens, working with Claude Code.
+
+A few months later, in November 2025, he put out a small side project. It was a personal AI agent that you talk to through chat apps you already use, like WhatsApp. He called it Clawdbot, a nod to Claude.
+
+Then it took off.
+
+In January 2026 the name changed, first to Moltbot and then to OpenClaw, reportedly because "Clawd" was too close to "Claude". It was reported as one of the fastest-growing open-source projects GitHub has ever seen, with hundreds of thousands of stars.
+
+In mid-February 2026, Steinberger announced he was joining OpenAI. OpenClaw was to move into a foundation and stay open source.
+
+So the same scoreboard had two very different stories on it.
+
+Liu used his tokens to ship a stack of small paid apps and became a meme.
+
+Steinberger kept building with his, and a few months later shipped an agent that went viral around the world.
+
+One detail from the screenshot that most people miss: #2 used almost twice as many tokens as #1, but was charged less than half as much. The cost depends on which model you run and how much of your context is cheap cached reads. Token counts alone tell you very little.
+
+To be clear, nothing shows the leaderboard caused OpenClaw. It's a community scoreboard that people opted into, not Anthropic's data, and the dollar figures are API-price estimates, not real bills.
+
+But if you wanted to know who would build the next big agent, looking at who was running agents the hardest wasn't a bad place to start.
+
+Links in reply 👇
