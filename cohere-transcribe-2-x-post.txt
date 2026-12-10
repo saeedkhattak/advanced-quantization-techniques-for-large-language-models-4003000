@@ -26,6 +26,10 @@ Speed matters as much as accuracy here. Its leaderboard RTFx is about 8,718 on a
 
 The next open model, ishiki-asr-1.0 at #5, is close on accuracy at 5.02%. But it's a 13B-parameter model built by combining pieces of other ASR models, and the board lists it at RTFx 281. Cohere gets slightly better accuracy from a model more than six times smaller and roughly 30 times faster.
 
+Then there's Whisper, still the model most people reach for when they need speech to text. On this leaderboard, OpenAI's whisper-large-v3 averages 8.24% WER and doesn't make the top 20. Cohere's 4.97% works out to about 40% fewer errors, with roughly 18 times the throughput (RTFx 8,718 vs 471).
+
+The best Whisper-based entry is a third-party tuned version, TheStage AI's thewhisper-large-v3-turbo, at 5.65%. Whisper does keep one big advantage: it covers around 99 languages, Urdu included.
+
 That mix of accuracy, speed, small size and a permissive license explains why it's trending. It already has 673 likes and more than 10,000 downloads in the past month on Hugging Face.
 
 If you build voice agents, this is the "ears" of the pipeline: speech to text, then your LLM, then text to speech. Running it yourself means no per-minute API bill, and customer audio stays on your own servers.
