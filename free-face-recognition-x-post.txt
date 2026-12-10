@@ -1,0 +1,171 @@
+===== 1. STORY =====
+
+Free Face Recognition That Runs on Your Own Server. Mostly.
+
+Say you need a door system or an ID check that matches a face against a photo. The easy route is a cloud API. The catch is that people's faces end up on someone else's servers.
+
+VianteAI, a face recognition company based in Dubai, put up a GitHub repo on 4 December that offers the other route. You install a server on your own Windows machine and call it over HTTP on localhost.
+
+Setup is short:
+
+• Download the Windows installer (it's hosted on Google Drive)
+• Run it and check the service is up in Task Manager
+• Send images to 127.0.0.1:8083
+
+There are four endpoints. Two find faces and return attributes like age, gender, emotion, glasses, mask and headphones. The other two compare a pair of faces and give you a similarity result to check against your own threshold. Each comes as a file upload or as Base64.
+
+The README lists 2 CPU cores and 8 GB of RAM as the minimum.
+
+For users, the draw is privacy. Images can stay inside your network, as long as your own logging, backups and integrations don't send them anywhere.
+
+For builders, it's plain HTTP, so C#, Java, Node or anything else that can POST a file will work. The repo has two short Python scripts that show the calls.
+
+The NIST claim holds up, with a qualifier. Viante.AI has four 1:1 verification algorithms in NIST's FRTE. On the leaderboard updated 6 Nov 2026, viante-003 (submitted March 2026) is #1 in one of six columns: a visa photo matched to a border photo with the head turned 45° or more. It's 3rd or 4th in three more columns, and 28th and 70th on the two mugshot tests. Another developer, tsight, is #1 in three columns. So "top 1" is true for one test, not overall.
+
+Now the gaps. The README calls it open source, but there's no model code, no weights and no license file. What you get is a README, two sample scripts and four test images. The engine is a closed binary. The README still mentions a Gradio demo, though the demo was deleted from the repo on 9 December. Both sample scripts open an img0.jpg that isn't included. And nothing says which of the four NIST-tested versions is inside the installer.
+
+If you want code you can read and fork, CompreFace (Apache 2.0, Docker, self-hosted REST API) is the closest match. InsightFace and DeepFace give you MIT-licensed code, though the strongest pretrained models come with their own terms.
+
+Free to download, runs locally and backed by a strong NIST result in one scenario. Open source it isn't, at least not yet.
+
+Links in reply 👇
+
+
+===== 2. KARPATHY STYLE =====
+
+The Interesting Part of This Face Recognition Repo Isn't the Code
+
+There's barely any code in it. viante-ai/free-face-recognition is a README, two short Python scripts and four test images. The model lives inside a Windows installer you fetch from Google Drive, which starts a local HTTP server on port 8083.
+
+I think the right way to read this is as a packaging decision rather than an open-source release. The model stays a black box. What you get is the deployment: it runs on your machine, so the faces you send it don't have to leave.
+
+It's a bit like being handed a sealed appliance with a plug on it. You can use it and you can measure it. You can't open it up or retrain it.
+
+Measuring is where it gets interesting. Viante.AI has sent four algorithms to NIST's FRTE 1:1 since December 2024. On the 6 Nov 2026 leaderboard, viante-003 has the lowest miss rate in one of six columns, a visa photo against a border photo with the head turned 45° or more (false non-match rate 0.0027 at a false match rate of one in a million). It's 3rd or 4th on three other columns, 28th and 70th on mugshots. Strong on hard pose, middling on mugshots. Imo that's a sensible profile for access control, less so for matching against police-style photos.
+
+The API itself is simple: detect, attributes (age, gender, emotion, glasses, mask, headphones) and 1:1 match, each as an upload or Base64. Minimum spec is Windows, 2 cores, 8 GB.
+
+For contrast, CompreFace does the same self-hosted REST server idea with full Apache 2.0 source. InsightFace's code is MIT, but its strong pretrained recognition models need a separate license for commercial use. So the open options trade accuracy or license clarity in different ways.
+
+What I'd actually want to see from Viante is small. Pin the installer to a NIST algorithm ID. Add a license. Publish a table of match thresholds against false match rates. Then "free" turns into something you can build on.
+
+Links in reply 👇
+
+
+===== 3. SIMON WILLISON STYLE =====
+
+Notes on viante-ai/free-face-recognition
+
+VianteAI published this repo on 4 December 2026. The README calls it the "VianteAI Open-Source Face Recognition SDK" and describes it as "On-premises face detection, facial attribute analysis, and 1:1 face verification for Windows."
+
+What's actually in it right now: README.md, requirements.txt (gradio, requests), python/face_detect.py, python/face_match.py and four test images.
+
+The engine is a Windows installer linked from Google Drive. Once that's running, the API sits at http://127.0.0.1:8083 with four POST endpoints:
+
+• /api/face_detect (multipart upload)
+• /api/face_detect_base64 (JSON)
+• /api/face_match (multipart, fields image1 and image2 going by the sample script)
+• /api/face_match_base64 (JSON)
+
+The README admits the match payload "is not specified in this README", so face_match.py is your reference for now.
+
+Two details caught my eye. The attribute list goes past age and gender to glasses, mask and headphones. And the privacy note is more careful than most: "Your application's network configuration, logging, backups, and any integrations determine whether data is transmitted elsewhere."
+
+A README heading says "1:1 Verification Ranked Top 1" above a leaderboard screenshot. On NIST's FRTE 1:1 page (last updated 2026-11-06), viante-003 is ranked 1 in one column, VISA against BORDER with yaw of 45° or more, at a false non-match rate of 0.0027 with FMR set to 1 in a million. Its other ranks are 70, 28, 4, 4 and 3. The company's own homepage says "ranked in NIST TOP 5", which fits the full table better.
+
+Things to be careful about:
+
+• No LICENSE file, and no model source or weights. Whatever the title says, you're running a closed binary.
+• The installer comes from a Google Drive link. Treat it like any third-party binary and try it in a VM first.
+• A Gradio demo is still described in the README, but gradio/app.py was deleted on 9 December.
+• Both sample scripts open ./test_image/img0.jpg. The repo ships img1.jpg and img2.png to img4.png.
+• Nothing says which of Viante's four NIST submissions is in the installer.
+
+Face data is regulated in a lot of places, and the README says so too.
+
+Worth reading next: the NIST FRTE 1:1 leaderboard, the viante_003 report card, and CompreFace if you want a self-hosted face API with full Apache 2.0 source.
+
+Links in reply 👇
+
+
+===== 4. SWYX STYLE =====
+
+Self-Hosted Face Recognition Is Splitting Into Two Camps
+
+One camp ships source code. The other ships a binary and a benchmark.
+
+The new viante-ai/free-face-recognition repo (4 Dec 2026) sits firmly in the second. It's a Windows installer from Google Drive that runs a local HTTP server on port 8083, with endpoints for detection, attributes and 1:1 matching. No model code, no weights, no license file.
+
+Where the alternatives sit:
+
+• CompreFace: Apache 2.0, Docker, REST API, full source. The default if you need to read the code.
+• InsightFace: MIT code, but the strong pretrained recognition models need a separate commercial license.
+• DeepFace: MIT Python wrapper over many models, each under its own terms.
+• Cloud face APIs: easiest to start, but the faces leave your network.
+• Viante: free local server, closed engine, NIST numbers behind it.
+
+Those NIST numbers are its edge. On the FRTE 1:1 leaderboard updated 6 Nov 2026, viante-003 is #1 in one of six columns (visa vs border photo, head turned 45° or more) and 3rd or 4th in three more. On mugshots it's 28th and 70th. tsight-000 takes #1 in three columns, so the top of this table is crowded and the margins are thin.
+
+What it doesn't give you yet is a license, the Gradio demo the README still mentions (deleted on 9 Dec), or a note on which NIST algorithm the installer runs.
+
+My read: face vendors are starting to use GitHub the way model labs use Hugging Face, as distribution and a lead funnel more than as open source. I'd expect more "free" local servers with closed engines. When accuracy at the top is this close, the license terms may end up deciding who gets adopted.
+
+Links in reply 👇
+
+
+===== 5. HAMEL HUSAIN STYLE =====
+
+Before You Wire This Face API Into Anything, Run Your Own Eval
+
+viante-ai/free-face-recognition (published 4 Dec 2026) gives you a local face server for Windows. You install it from a Google Drive link, then POST images to 127.0.0.1:8083.
+
+What you get:
+
+• Face detection with attributes (age, gender, emotion, glasses, mask, headphones)
+• 1:1 matching between two images, with a similarity result
+• Upload and Base64 versions of each endpoint
+• Images that can stay on your own machine
+
+What you don't get:
+
+• Source, weights or a license
+• A documented schema for the match endpoint (the README says this itself)
+• A threshold table, so you can't tell what score maps to what false match rate
+• Any word on which NIST-tested algorithm the installer contains
+
+The vendor's NIST record is real. Per the 6 Nov 2026 FRTE 1:1 leaderboard, viante-003 ranks #1 on one column (visa vs border, head turned 45° or more, false non-match rate 0.0027 at a false match rate of 1 in a million) and 70th on mugshot vs mugshot.
+
+That spread is the useful part. A leaderboard tells you how a model did on NIST's photos. It says nothing about your camera, your lighting or the people walking past it.
+
+So test it the way you'd test any model:
+
+1. Collect a few hundred labelled image pairs from your real setting, both same-person and different-person.
+2. Pick a baseline. CompreFace is self-hosted and Apache 2.0, which makes it a fair comparison.
+3. Run both, plot false matches against false non-matches, and set your threshold from that curve instead of trusting a default.
+4. Read the failures one at a time and group them: pose, lighting, age gap, occlusion, skin tone.
+5. Re-run after every installer update. You can't diff a closed binary, so your test set is the only changelog you'll have.
+
+If it wins on your data, good. If you can't get a straight answer on the license, count that as a result too.
+
+Links in reply 👇
+
+
+===== 6. ETHAN MOLLICK STYLE =====
+
+Should Face Recognition Run on Your Own Computer?
+
+Most face matching today happens in somebody else's cloud. You upload a photo, a company's server compares it, and an answer comes back. Convenient, but the faces travel.
+
+A Dubai-based company, VianteAI, has just put a free alternative on GitHub (4 Dec 2026). You install a program on a Windows PC and the matching happens there. Think of the difference between mailing your papers to a notary and having one sit in your own office.
+
+It finds faces, estimates age, gender and emotion, notices glasses, masks and headphones, and reports how similar two faces are.
+
+Whether it's any good is a fair question, and there's some independent evidence. NIST, the US standards agency, runs an ongoing public test of face recognition. On its latest 1:1 leaderboard (6 Nov 2026), Viante's March 2026 entry ranks first on one of six tests: matching a visa photo to a border photo where the person's head is turned well to the side. It's in the top four on three more tests, but 28th and 70th on the two mugshot tests.
+
+The evidence has limits. We don't know which version sits inside the free download. The repo calls itself open source, yet the engine is closed and there's no license. And NIST's leaderboard ranks matching, not the age, gender or emotion guesses, so the repo gives no accuracy figures for those.
+
+What we do know is that installing local face recognition is getting easy, and at least some of it is backed by strong independent results.
+
+That leaves a harder question. When a face check costs nothing and needs no cloud account, any shop, school or landlord could set one up. Many places already treat biometric data as sensitive by law. Are those rules ready for it to be this cheap?
+
+Links in reply 👇
