@@ -42,6 +42,8 @@ Some things to know before you switch:
 
 It follows Cohere's first Transcribe model from March 2026. Cohere says the new one makes about 30% fewer English errors, a figure from its own tests.
 
-Benchmarks are a starting point, so test it on your own calls. But the gap between paid and open speech-to-text is now half a point, and for a lot of teams that half point won't be worth a per-minute bill.
+Benchmarks are only a starting point, so test it on your own audio. The quickest way is Cohere's demo on Hugging Face: try it in your browser and see how it handles your voice, accent and jargon before you install anything.
+
+The gap between paid and open speech-to-text is now half a point, and for a lot of teams that half point won't be worth a per-minute bill.
 
 Links in reply 👇
