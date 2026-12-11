@@ -1,0 +1,24 @@
+Getty Lost. But the UK Ruling Reads Like Instructions for the Next AI Lawsuit.
+
+Most coverage of yesterday's Court of Appeal ruling in Getty v Stability AI stops at "model weights aren't a copy". Read the judgment closely and it says something more useful: what a future claim would need to show.
+
+The core test is in paragraph 167. Something is only an infringing copy if it "consists of or contains a copy of the whole or a substantial part" of the work.
+
+Getty lost that test before it started. It had accepted that the model contains no copy of its photos, and no one argued the model had memorised any of them. So the court never had to ask the hard question.
+
+That question is memorisation, and there's research on it. In 2023, Carlini and colleagues pulled more than 100 near-identical copies of training images out of Stable Diffusion and Google's Imagen, including personal photos and company logos (USENIX Security 2023). A small number, but not zero.
+
+Put those two things side by side. Under this ruling, weights that can reproduce a specific work may be treated very differently from weights that can't. The judges said as much: "different claims on different facts might lead to different outcomes."
+
+There's a second pointer, in paragraph 176. Getty argued the downloaded weights were an imported "article", and the court said a download isn't a physical article at all. But it also said that hosting a model outside the UK "would not prevent" a different kind of claim, making it available to the public, if it's aimed at UK users. Getty never brought that claim, so it's untested.
+
+So the import route is closed for any downloaded model. Two others are still open:
+
+• Show the weights actually contain a protected work
+• Sue over making the model available to UK users, not over importing it
+
+If that reading holds, memorisation testing stops being only a research topic and starts to look like legal homework for anyone publishing open weights in the UK. That part is my inference, not the court's.
+
+Getty can still try the Supreme Court, and the US case is pending in California. But the next UK fight probably won't be about whether a model trained on your photos. It'll be about whether you can get them back out.
+
+Links in reply 👇
