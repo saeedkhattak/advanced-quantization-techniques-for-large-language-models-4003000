@@ -1,0 +1,30 @@
+UK Court of Appeal: AI Model Weights Aren't an "Infringing Copy"
+
+Getty Images just lost its appeal against Stability AI in London. The ruling came out yesterday, 10 December, and the three judges were unanimous.
+
+The question was narrow but big. Stable Diffusion was trained in the US, partly on Getty photos. People in the UK then downloaded the model weights, possibly millions of times. Getty argued those weights were an "infringing copy" brought into the UK.
+
+The court said no, for two reasons.
+
+First, an infringing copy has to actually be a copy. Lord Justice Arnold wrote that something can only be an infringing copy if it "consists of or contains a copy of the whole or a substantial part" of the work. Getty had already accepted that the model contains no copy of its photos, and nobody claimed the model had memorised any of them.
+
+Second, the court said the word "article" in the import and distribution rules means a physical object. A file downloaded over the internet doesn't count.
+
+For scale, the judgment notes the weights for the early Stable Diffusion versions are a 3.44 GB file, about 64,000 times smaller than the 220 TB LAION-5B dataset.
+
+It's worth being clear about what the ruling doesn't cover.
+
+• Training itself was never tested. Getty dropped that claim because there was no evidence any training happened in the UK.
+• UK copyright is territorial. Whether training in the US broke US law is for the US courts, where Getty has a case pending in California.
+• The court said plainly that "different claims on different facts might lead to different outcomes". A model that has memorised and stores works could be treated differently.
+• Getty never brought a claim for making the model available online to UK users, so the court gave no view on whether that would have worked.
+
+The trade mark side, decided in 2025, stays as it was: Getty won only "to a very limited and historic extent".
+
+Europe isn't settled either. A Munich court ruled the other way in November 2025, and that ruling isn't final.
+
+Getty could still try the Supreme Court. Arnold LJ wrote that if the case goes further, the Supreme Court "will be assisted" by this court's views.
+
+So for now, under UK law, the weights of a model trained abroad aren't a copy of the photos it learned from, unless they actually contain them.
+
+Links in reply 👇
