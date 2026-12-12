@@ -1,0 +1,47 @@
+Your Local Model Can Now Learn From Your Corrections While You Sleep
+
+Imagine this. You run a local model on your own GPU with a coding agent like opencode. Every day you tell it the same things. "Use pnpm, not npm." "Our tests live in /spec." It says sorry, gets it right, and forgets by tomorrow.
+
+Now imagine you close the laptop at 7pm, and by morning the model has practised those exact mistakes and stopped making them. Nothing left your machine.
+
+That's what Songe, a new open-source tool from Sous Labs, is trying to do.
+
+Songe sits between your agent and your model server. To the agent it looks like a normal OpenAI-style endpoint on 127.0.0.1:7613. Every conversation passes through it and is recorded locally, along with your corrections, your preferences and the tool errors.
+
+When your agent goes quiet, it "dreams." There are two kinds:
+
+• Quick Dream (a few minutes): adds the preferences you stated to the model's instructions
+• Deep Dream (an hour or more): turns your corrections into practice scenes and trains a small LoRA adapter on them
+
+The training uses self-distillation. The original model, shown the lesson, plays teacher. The same model with the adapter, shown only the situation, plays student. Your raw conversations are never trained on directly.
+
+Before a new version goes live, the old and new ones both answer the moments you reacted to. The new one is used only if it wins more than it loses. Don't like it? songe undo puts the old one back.
+
+Who it's for
+
+• Developers already running models in LM Studio, Ollama, llama.cpp, mlx-lm or vLLM
+• People using coding agents like opencode or pi, or any OpenAI-compatible tool
+• Anyone who wants a model shaped to their habits without sending their code to the cloud
+
+To train you need a GPU: Apple Silicon, NVIDIA, or AMD on Linux. Without one, Songe can only record.
+
+Getting started is two commands:
+
+uv tool install songe
+songe init
+
+init finds your model server and your agents, shows what it will change, and asks once. After that you just work as normal. songe open shows a dashboard, songe sleep starts a dream now, and songe forget deletes the logs.
+
+There's also an optional "frontier distillation" mode, off by default, where a cloud model you pick helps write the practice answers. Secrets are redacted and spending stops at a nightly budget.
+
+Now the careful part.
+
+It's alpha. The latest PyPI release is 0.1.0a17 from December 1. Only LM Studio on macOS and vLLM on Linux are tested end to end. There are no published numbers yet on how much better a model gets, and the team itself calls its check "not a benchmark."
+
+And one thing people will miss: songe forget deletes your recorded conversations, but what the model learned from them stays in the adapter.
+
+Fine-tuning on your own data isn't new. Unsloth and Axolotl have done it for years. The difference is that here you don't run the training yourself. Songe collects the lessons, trains while you're away and checks the result for you.
+
+We correct our AI tools dozens of times a week and almost none of it sticks. Songe is an early, free (Apache 2.0) attempt to make it stick, on your own machine.
+
+Links in reply 👇
