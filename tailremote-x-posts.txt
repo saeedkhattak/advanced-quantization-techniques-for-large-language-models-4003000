@@ -1,0 +1,191 @@
+=== 1. STORY ===
+
+A Remote Desktop Smaller Than Most Screenshots
+
+You're in a café with an iPad. Your real work is on a Mac at home.
+
+The usual fix is a remote desktop app. A 100 MB client, an account, a subscription, and your screen routed through someone else's servers. Then it stutters when you scroll.
+
+TailRemote takes a different route. It's an open-source host for macOS, Windows and Arch Linux (Hyprland), and the installer is under half a megabyte.
+
+How it works, step by step:
+
+• You install the small host on the computer you want to reach
+• That computer is on your Tailscale network, which already gives you an encrypted WireGuard link between your devices
+• On the iPad, phone or laptop, you open https://your-machine.ts.net:7443 in a browser or scan a QR code
+• The host captures the screen, encodes it with the GPU in HEVC, and sends it peer to peer over WebRTC
+
+No viewer app, no TailRemote account, no relay server. The README says up to 120fps.
+
+For users, there's more than streaming. Touch controls on phones, file drag and drop, clipboard sync, virtual displays for a Mac with no monitor, and a helper to unlock the lock screen or answer a Windows UAC prompt remotely.
+
+For builders, the interesting part is the stack. The author wrote a small WebRTC engine in C (TailRTC) instead of shipping Google's libwebrtc, plus a custom HTTP server for each platform. No Electron, no Qt, no FFmpeg.
+
+It isn't the only browser remote desktop. Glass (MIT, Rust) also streams Mac, Windows or Linux to any browser and treats Tailscale as optional. Selkies does WebRTC desktop streaming for Linux. Moonlight and Sunshine still win for gaming.
+
+Some caveats before you switch.
+
+The benchmarks are the author's own, run on an Apple M3 Pro against libwebrtc M158. On 1440p60 HEVC they report full p99 latency falling from 113 ms to 17.2 ms. On 4K60 their own table shows TailRTC delivering 42 fps against libwebrtc's 60.
+
+Both ends need Tailscale or a shared LAN/VPN, so it's not for helping your parents. No HDR, no 4:4:4 colour, no gamepad. macOS means Apple Silicon only. Linux means Omarchy/Hyprland for now.
+
+It's AGPL-3.0, and pull requests are closed automatically. Issues are welcome.
+
+And it's very new. The author's launch post is dated 4 December 2026, and v2.0.0 shipped on 12 December.
+
+The bigger point: the browser and the network already did most of the work. The remote desktop app was the part we kept paying for.
+
+Links in reply 👇
+
+
+=== 2. KARPATHY STYLE ===
+
+Remote Desktop as Subtraction
+
+Been reading the TailRemote repo and the interesting part isn't the 120fps claim. It's what got removed.
+
+A classic remote desktop product has to solve four hard things at once. Who you are. How to get through NAT. How to capture and encode the screen. How to ship a client to every device.
+
+If you already run Tailscale, two of those are done. Identity and reachability come from your tailnet. And every modern browser can already decode hardware HEVC over WebRTC, so the client is done too.
+
+What's left is one job: capture, encode, send. TailRemote is a host that does only that, and the installer is under 500 KB on macOS and Windows.
+
+The analogy I keep coming back to is a power socket. You don't buy a new grid to plug in a lamp. The wires are already in the wall.
+
+The engineering bet is a small C11 WebRTC stack (TailRTC) in place of libwebrtc, with native capture (ScreenCaptureKit, DXGI, Hyprland) and GPU encoders (VideoToolbox, NVENC, AMF, QuickSync, VA-API).
+
+The author's numbers, on one M3 Pro, against libwebrtc M158: 1440p60 HEVC full p99 latency 113 ms down to 17.2 ms. Self-reported, one machine. And at 4K60 their own table has TailRTC at 42 fps vs 60, so it isn't a clean sweep.
+
+I think the honest framing is that this is a tool for people who already live inside a private network. It can't help a stranger, there's no HDR or 4:4:4, and it's ten days old (v2.0.0 landed 12 Dec 2026). Glass is a close neighbour, with the same browser-viewer idea.
+
+What I'd actually want to see: independent latency numbers on ordinary hardware over a real Wi-Fi link, and how text sharpness holds up when the network gets bad.
+
+Links in reply 👇
+
+
+=== 3. SIMON WILLISON STYLE ===
+
+TailRemote: A Browser Remote Desktop That Rides on Tailscale
+
+TailRemote is an open-source (AGPL-3.0) remote desktop host for macOS, Windows and Omarchy (Arch Linux with Hyprland). The viewer is just a browser.
+
+From the README: "Every modern browser already decodes hardware HEVC over WebRTC. Your devices already share an encrypted WireGuard tunnel. Yet remote desktop software still demands 100 MB Electron clients, cloud accounts, and third-party relays."
+
+Setup is three steps. Install the host, turn on HTTPS certificates in the Tailscale admin console, then open https://<your-machine>.ts.net:7443 from any device on your tailnet. There's also a LAN / VPN mode for Headscale, NetBird, ZeroTier or plain WireGuard.
+
+Two things stood out to me.
+
+The size. The latest changelog lists a 0.48 MB macOS .dmg, a 0.48 MB Windows .exe and a 0.27 MB Arch package. That's possible because the author replaced libwebrtc with their own C11 engine, TailRTC, and wrote a roughly 520-line HTTP server per platform.
+
+It's built for agents. There's a tailremote CLI with plain-text output (start, status, wake, display add) and a SKILL.md, so the suggested install is a prompt: "Read https://tailremote.com/SKILL.md and install TailRemote on this machine."
+
+Things to be careful about:
+
+• The benchmarks are self-reported, from one Apple M3 Pro, against libwebrtc M158
+• At 4K60 the author's own table shows TailRTC delivering 42 fps against 60 for libwebrtc, so read the CPU saving with that in mind
+• Pointing an agent at a remote SKILL.md means running instructions from a URL you don't control. Read it first
+• It's very new: launch post 4 Dec 2026, v2.0.0 on 12 Dec 2026
+• Open source but not open contribution. PRs are closed automatically
+
+Further reading: the author's post "Why I Built a Browser Remote Desktop Over Tailscale", and the tailrtc/README.md for the full benchmark table. Glass is worth comparing too.
+
+Links in reply 👇
+
+
+=== 4. SWYX STYLE ===
+
+Remote Desktop Is Getting Unbundled
+
+A pattern is forming: remote desktop tools that skip the vendor cloud. They use your own network for reaching the machine and the browser as the client.
+
+Where things sit right now:
+
+• TeamViewer / AnyDesk: account, relay, paid tiers. Still the answer for helping someone non-technical
+• RustDesk: open source, self-host your own relay or use theirs
+• Parsec: great for games, account required, the paid tier unlocks more
+• Moonlight + Sunshine: the gaming choice on LAN/VPN, with HDR and gamepads
+• Selkies: WebRTC streaming of Linux desktops into a browser
+• Glass: MIT, Rust, any browser, Tailscale optional
+• TailRemote: AGPL-3.0, under 500 KB host, Tailscale or LAN, up to 120fps HEVC, P2P WebRTC
+
+TailRemote sits at the extreme end of the "tiny native host" idea. Its own C11 WebRTC engine replaces libwebrtc, there's no Electron and no FFmpeg, and the Arch package is 0.27 MB.
+
+It also ships a CLI and a SKILL.md so an AI agent can install it and read status. That's a small detail that I think matters more over time.
+
+The catches: the speed numbers are the author's own, from one M3 Pro. It needs Tailscale or a shared LAN, so ad-hoc support is out. And it's ten days old, with v2.0.0 on 12 Dec 2026.
+
+My take: once your devices already share a private mesh, the remote desktop company has less to sell. Accounts, relays and clients were the product. Now they're plumbing you already have.
+
+Links in reply 👇
+
+
+=== 5. HAMEL HUSAIN STYLE ===
+
+Before You Replace Your Remote Desktop With TailRemote
+
+TailRemote is a sub-500 KB remote desktop host (macOS, Windows, Arch/Hyprland) that streams to a browser over Tailscale or LAN with WebRTC. It's getting attention for its size and its latency claims.
+
+Let's separate what it gives you from what it doesn't.
+
+What it gives you:
+
+• A browser viewer, so nothing to install on the iPad or phone
+• Peer-to-peer streaming, with no vendor relay and no TailRemote account
+• Hardware HEVC up to 120fps, according to the README
+• Virtual displays, remote lock-screen unlock, file and clipboard transfer
+• A CLI with plain-text output that you can script against
+
+What it doesn't:
+
+• Ad-hoc support for someone who isn't on your tailnet or LAN
+• HDR, 4:4:4 colour or gamepad streaming
+• Intel Macs, or Linux beyond Omarchy/Hyprland
+• Independent benchmarks. The published ones are the author's, on one Apple M3 Pro vs libwebrtc M158
+
+Read the benchmark table closely. 1440p60 HEVC full p99 latency drops from 113 ms to 17.2 ms. But at 4K60 TailRTC delivers 42 fps against 60 for libwebrtc. One headline number never tells you how it'll do on your setup.
+
+If you're thinking of switching, test it like this:
+
+1. Write down your real tasks: typing in an editor, scrolling a long page, dragging windows, watching a video
+2. Run them on what you use now and note how each one feels, plus any frame counter you can see
+3. Run the same tasks on TailRemote over the same network, including once on bad Wi-Fi
+4. Read the transport stats (tailremote status and the in-app stats) instead of trusting the feel alone
+
+It's ten days old (v2.0.0, 12 Dec 2026), so expect rough edges and retest after updates.
+
+Links in reply 👇
+
+
+=== 6. ETHAN MOLLICK STYLE ===
+
+Why Do We Still Pay to See Our Own Computer?
+
+If you've ever opened your work computer from your phone, you probably used an app that asked for an account, ran your screen through its servers, and maybe sent you a bill.
+
+A new open-source project called TailRemote asks whether any of that is still needed.
+
+Think of it like a doorbell camera. A camera that sends its video through the company's cloud works anywhere, but you depend on the company. A camera on your own home network sends the video straight to your phone.
+
+TailRemote is the second kind, for your desktop. You put a tiny program, under half a megabyte, on your Mac, Windows PC or Arch Linux machine. Then you open a link in any browser on a device that's on your private network, usually through Tailscale. Your screen shows up, streamed straight across, with no company server in the middle.
+
+The case for it: it's free (AGPL-3.0), there's no account, and the author reports very low lag. In their own test on one Apple M3 Pro, worst-case delay at 1440p fell from 113 ms with Google's WebRTC library to 17.2 ms with theirs.
+
+The case for caution: those numbers are the author's own, and at 4K their table shows fewer frames per second than Google's library. It only works when both devices are on the same private network, so it can't help a relative who needs tech support. And it's brand new, with version 2.0 out on 12 December 2026. It's also not alone. Glass offers a similar browser-based remote desktop.
+
+What we know: the browser can now do the hard video work, and private networks like Tailscale can handle the connection.
+
+What we don't know yet is how it holds up for ordinary users on ordinary Wi-Fi.
+
+If the pieces we already own can replace a subscription, how many other paid tools are really just plumbing we already have?
+
+Links in reply 👇
+
+
+=== FIRST REPLY (LINKS) ===
+
+Repo: https://github.com/LewisOrton/tailremote
+Site and downloads: https://tailremote.com
+Changelog: https://tailremote.com/changelog
+Benchmark details: https://github.com/LewisOrton/tailremote/blob/main/tailrtc/README.md
+Why the author built it: https://lewiso.com/writing/why-i-built-tailremote
+Similar project, Glass: https://github.com/Ntarasiuk/glass
