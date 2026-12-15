@@ -1,0 +1,185 @@
+===== 1. STORY =====
+
+Your App Might Be Paying A Frontier Model To Answer Yes Or No
+
+Most of those calls are the same small job, over and over.
+
+Is this message safe? Which bucket does this support ticket belong in?
+
+You're paying frontier prices and frontier latency for a decision a much smaller model could learn from your own logs.
+
+That's the bet behind grad, an open-source post-training stack from Gradiated (a PostHog brand). The tagline: turn production traces into small models that do one job well.
+
+How it works, step by step:
+
+• Pull in data. Your traces from Langfuse, LangSmith, Braintrust or PostHog, or plain .jsonl, .parquet and Hugging Face datasets.
+• Pick a recipe. Three are live today: a router, a decision model, and supervised LoRA fine-tuning.
+• Ask for the bill first. grad train --plan shows the config and the estimated cost before anything runs.
+• Train with a hard cap. --max-cost-usd stops you from waking up to a surprise.
+• Ship it. grad deploy, or download the LoRA adapter and serve it yourself on vLLM or SGLang.
+
+The quickstart teaches Qwen 3.5 0.8B to talk like Yoda. The README puts that run at about $0.02, and new accounts get $20 of credit.
+
+For users: you get one small model per job, sized from 100M to 27B parameters, and you own the weights.
+
+For builders: there's a Trainer API where your loop, data loading and environment code run on your machine and only the weight updates run on a cloud GPU. GRPO, DAPO, Dr. GRPO, GKD and SDFT are already built on it. SDKs come in Python, TypeScript, Go and Rust.
+
+You can also run the whole thing yourself. It needs Postgres, S3 and Redis, ships a Helm chart for Kubernetes, and grad local up starts a local stack with tiny CPU test models.
+
+It sits in a known line of work. The forward_backward and optim_step loop has the same shape as Thinking Machines' Tinker. OpenPipe has been turning request logs into fine-tuned models for a while. What grad adds is putting all of it, self-hosting included, under MIT.
+
+A few caveats. It's beta, and the changelog warns that a minor version can break the API (0.4.2 shipped on 14 December). The "outperforms frontier models at 100-1000x cheaper" line is the team's own claim; the README doesn't link a benchmark for it. DPO, GRPO-as-a-recipe, distillation and embedding recipes are still marked coming soon. And the CLI sends anonymous telemetry by default (grad telemetry disable turns it off).
+
+The bigger point: the cheapest model call is the one a small model you trained already answers.
+
+Links in reply 👇
+
+
+===== 2. KARPATHY STYLE =====
+
+Grad: A Training Loop Where Your Laptop Holds The Logic And A GPU Holds The Weights
+
+grad is the new open-source post-training stack from Gradiated (PostHog's model brand).
+
+The pitch on the box is "turn production traces into small models". Fine, useful. But the part I find more interesting is the split in their Trainer API.
+
+Your training loop runs locally. Data loading, sampling, reward code, environment code, all on your machine. The only thing that goes to the cloud GPU is forward_backward and optim_step.
+
+So a training step looks like:
+
+fb = trainer.forward_backward(batch, loss=losses.CrossEntropy())
+trainer.optim_step(optim.AdamW(lr="auto"))
+
+That's the same shape Thinking Machines picked for Tinker. Think of it like a remote kitchen: you write the recipe and decide what goes in the pot, someone else owns the stove. You don't babysit CUDA, but you still control the algorithm.
+
+Why it matters imo: RL post-training is mostly the environment and the reward. If those stay in plain Python on your side, then trying GRPO vs DAPO vs Dr. GRPO is a code change, not an infra project. They ship all three, plus GKD and SDFT for distillation-style setups.
+
+The other half is the boring, practical half. Import traces from Langfuse, LangSmith, Braintrust or PostHog. Run a recipe (router, decision model, SFT LoRA). Get a cost estimate with --plan before you spend. Deploy, or pull the LoRA and serve it on vLLM.
+
+Base models are Qwen 3.5 (0.8B to 9B), Qwen 3.8 27B, and their own decision model, linden-1. The stack itself is MIT and self-hosts on Postgres + S3 + Redis.
+
+Caveats, so nobody gets carried away. It's beta (v0.4.2, 14 Dec), APIs still move. The claim that small trained models beat frontier models at 100-1000x lower cost is theirs, and I didn't see a linked eval backing it in the README.
+
+What I'd actually want to see: one real task, the frontier baseline, the small model, same held-out set, accuracy and cost per 1k calls side by side. That's the post that would settle it.
+
+Links in reply 👇
+
+
+===== 3. SIMON WILLISON STYLE =====
+
+Notes On Gradiated's grad
+
+grad is an MIT-licensed post-training stack from Gradiated, which its site describes as "a brand owned by PostHog". The repo's public history starts on 27 November 2026, and it's on v0.4.2 (released 14 December).
+
+From the README:
+
+"A small model (100M-27B parameters) trained on the right context outperforms Astra / Fable for a tiny fraction of the cost and latency, often being 100-1000x cheaper."
+
+That's the core claim. I couldn't find a benchmark linked from the README that backs it, so read it as a goal, not a result.
+
+What you actually get:
+
+• A CLI (brew install gradiated/tap/grad) and SDKs for Python, TypeScript, Go and Rust.
+• Imports from .jsonl, .parquet, Hugging Face, and trace tools: Langfuse, LangSmith, Braintrust and PostHog.
+• Three live recipes: RouterRecipe, DecisionModelRecipe and SFTRecipe. Five more are marked coming soon.
+• Output as a LoRA adapter you can serve on vLLM or SGLang, or a hosted deployment.
+
+Two features are worth a closer look.
+
+The first is grad train --plan. It prints the run's config and an estimated cost before you start. Pair it with --max-cost-usd and the run can't blow past a number you set. The README's Yoda quickstart on Qwen 3.5 0.8B comes out at "about $0.02".
+
+The second is how agent-friendly the CLI is. Every command supports --json, --help explains each command, and the docs ship inside the binary: grad docs list. Since 0.4.2 there's also a --non-interactive flag (or GRAD_NON_INTERACTIVE=1) to switch off the TUIs for scripts.
+
+Things to be careful about:
+
+• Telemetry is on by default as of 0.3.0. Turn it off with grad telemetry disable or DO_NOT_TRACK=1. docs/TELEMETRY.md lists exactly what's sent.
+• Pre-1.0, and the changelog says a minor release may break the API. 0.4.0 already had breaking changes.
+• The built-in model list shrank in 0.3.0 to Qwen 3.5 (0.8B, 2B, 4B, 9B), Qwen 3.8 27B and gradiated/linden-1. No built-in model supports the embedding or cartridge recipes right now.
+
+Self-hosting needs Postgres, S3 and Redis. grad local up starts a local stack with CPU-sized test models, which is a nice way to poke at it without an account.
+
+Links in reply 👇
+
+
+===== 4. SWYX STYLE =====
+
+The Post-Training Stack Is Getting Unbundled From The Lab
+
+A year ago, "fine-tune a model on your traces" meant a vendor, a sales call, or a weekend with TRL and a rented GPU.
+
+Now there's a category forming: post-training as a developer tool. Rough map of who's where:
+
+• Tinker (Thinking Machines): a hosted training API with a forward_backward and optim_step loop. You write the algorithm, they run the GPUs.
+• OpenPipe: request logs in, fine-tuned specialist model out, plus ART for agent RL.
+• Predibase: fine-tuning plus serving many LoRA adapters on shared GPUs with LoRAX.
+• Unsloth, Axolotl, TRL: libraries for when you own the hardware.
+
+grad, from Gradiated (a PostHog brand), lands in the middle of that map. It has a Tinker-style Trainer API, OpenPipe-style "traces to model" recipes, and it's MIT and self-hostable on Postgres + S3 + Redis.
+
+The tell is where the data comes from. Imports from Langfuse, LangSmith, Braintrust and PostHog are first-class. That's an observability company saying the trace you already log is a training set.
+
+What ships today: router, decision-model and SFT recipes; GRPO, DAPO, Dr. GRPO, GKD and SDFT on the Trainer API; SDKs in four languages; Qwen 3.5/3.8 bases from 0.8B to 27B. DPO, distillation and embedding recipes are still coming soon.
+
+It's young: public repo since late November, 860 stars as of 15 December, v0.4.2, beta.
+
+My take: the frontier model becomes the teacher and the fallback. The hot path, the thousands of identical routing and classification calls, moves to small models trained on your own traffic. Whoever owns the traces has the easiest path to own that loop.
+
+Links in reply 👇
+
+
+===== 5. HAMEL HUSAIN STYLE =====
+
+Before You Fine-Tune A Small Model On Your Traces, Read This
+
+grad is a new open-source post-training stack from Gradiated (PostHog's model brand). It turns production traces into small task models. Useful. But tooling isn't the hard part of this job, and grad doesn't pretend otherwise.
+
+Here's what it gives you:
+
+• Trace imports from Langfuse, LangSmith, Braintrust and PostHog, so getting data in is mostly solved.
+• A cost estimate before training (grad train --plan) and a hard cap (--max-cost-usd).
+• Recipes for routers, decision models and SFT LoRA, with defaults the team says they tune across datasets.
+• A Trainer API for custom loops, with GRPO and friends already written.
+• Docs on bringing your own evals (docs/BYO_EVALS.md in the repo).
+
+Here's what it can't give you: knowing whether your traces are any good.
+
+If your logged outputs are wrong 15% of the time, SFT will faithfully learn that 15%. A router trained on scores from a judge you never checked will route with that judge's blind spots. The README's headline claim, that small trained models beat frontier models at 100-1000x lower cost, is the team's own. Your task is the only benchmark that counts.
+
+It's beta (v0.4.2, 14 December), and the changelog flags breaking changes between minor versions. Pin your version.
+
+If I were trying it on a real task:
+
+• Pull 200 traces and label them by hand. Not all of them, just enough to know what "correct" means.
+• Score your current frontier model on those 200. That's your baseline.
+• Hold out 50. Train on the rest of your data with the smallest base (Qwen 3.5 0.8B) first, capped at a few dollars.
+• Compare on the held-out set: accuracy, latency, cost per 1k calls.
+• Read the failures one by one before you go up a model size.
+
+If that last step shows label noise, fix the data. A bigger model won't.
+
+Links in reply 👇
+
+
+===== 6. ETHAN MOLLICK STYLE =====
+
+Do We Need The Smartest Model For Every Small Task?
+
+Many apps now call a frontier AI model for chores that are almost trivial. Is this message safe? Which of three models should handle this question?
+
+It's a bit like hiring a senior surgeon to take temperatures. They'll do it perfectly. It's also slow and expensive.
+
+A new open-source project called grad, from Gradiated (a brand of the analytics company PostHog), is built around a different idea. Take the records of what your app already did, and use them to teach a much smaller model to do just that one job.
+
+Small here means 100 million to 27 billion parameters. Models that size are faster and far cheaper to run, and you can run them on your own hardware.
+
+The team says these trained small models can beat frontier ones on narrow tasks at 100 to 1,000 times lower cost. That's their claim, and the README doesn't link a test of it.
+
+The fair way to read it: narrow, repetitive tasks with clear right answers are the natural fit. Tasks that drift, or need broad knowledge of the world, are where a small specialist is most likely to stumble. So it will depend on the job.
+
+What makes grad notable is access. It's free under the MIT license, it shows you a price before training (their demo run costs about two cents), and it reads data from common logging tools. It's still in beta, and it's very new: the public code appeared in late November.
+
+If this pattern takes off, a company's AI might look less like one genius and more like a team: one smart generalist, plus dozens of small specialists trained on the company's own history.
+
+Which raises the question: if your logs become your training data, how much of your AI's quality will come down to how well you kept records?
+
+Links in reply 👇
