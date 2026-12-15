@@ -27,8 +27,8 @@ The fair way to read it: narrow, repetitive tasks with clear right answers are t
 
 It's also very new. The public code appeared in late November, and it's still in beta.
 
-If this pattern takes off, a company's AI might look less like one genius and more like a team: one smart generalist, plus dozens of small specialists trained on the company's own history and running on the company's own servers.
+If this catches on, a company might keep one big model for the hard stuff and run lots of small ones on its own servers for everything else, each trained on its own history.
 
-Which raises the question: if your logs become your training data, how much of your AI's quality will come down to how well you kept records?
+Then your logs are your training data. So how good your AI gets may depend on something pretty unglamorous: how well you kept records.
 
 Links in reply 👇
