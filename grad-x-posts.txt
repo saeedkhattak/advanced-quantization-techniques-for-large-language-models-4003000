@@ -168,7 +168,7 @@ Many apps now call a frontier AI model for chores that are almost trivial. Is th
 
 It's a bit like hiring a senior surgeon to take temperatures. They'll do it perfectly. It's also slow and expensive.
 
-A new open-source project called grad, from Gradiated (a brand of the analytics company PostHog), is built around a different idea. Take the records of what your app already did, and use them to teach a much smaller model to do just that one job.
+grad, a new open-source tool from PostHog's Gradiated, takes a different approach. It uses your app's own records to teach a small model to do just that one job.
 
 Small here means 100 million to 27 billion parameters. Models that size are faster and far cheaper to run, and you can run them on your own hardware.
 
