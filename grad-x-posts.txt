@@ -191,7 +191,7 @@ The fair way to read it: narrow, repetitive tasks with clear right answers are t
 
 It's also very new. The public code appeared in late November, and it's still in beta.
 
-If this catches on, a company might keep one big model for the hard stuff and run lots of small ones on its own servers for everything else, each trained on its own history.
+If this catches on, a company might keep one big model for the hard stuff and run lots of small ones on its own servers for everything else, all trained on the company's own data.
 
 Then your logs are your training data. So how good your AI gets may depend on something pretty unglamorous: how well you kept records.
 
