@@ -1,0 +1,46 @@
+Ontology Anything: Every Fact Has to Show Its Quote
+
+Picture 5,000 supplier contracts. Some are PDFs, some are Word files, the amendments sit in email threads, and the real decisions happened in recorded meetings.
+
+Then the CEO asks which contracts renew automatically in the next six months, when notice is due, and who owns each one.
+
+Answering that by hand means opening every file. And if an AI answers it in an hour, you still have to ask where each answer came from.
+
+That's the gap a new open-source project, Ontology Anything, goes after.
+
+Two words first, because they get mixed up.
+
+An ontology is the shape of your business: what kinds of things exist, how they relate, which rules they follow. For example:
+
+• A supplier provides a service
+• A contract governs that service
+• A contract has a renewal date and a notice period
+• An employee is responsible for the contract
+
+A knowledge graph fills that shape with the real suppliers, contracts, dates and people.
+
+Ontology Anything helps with both. You can bring your own schema (YAML, JSON, or one you already have in OWL, SQL DDL, JSON Schema or GraphQL), or let it suggest one from your data. Then it reads the files and pulls out facts that fit.
+
+The part worth noticing is how it treats the AI.
+
+Spreadsheets, CSV, calendars, contacts and code are read by ordinary Rust code with zero model calls. Plain sentences like "Alex Chen leads Core Platform" can be matched by rules built from your schema. Only the messy parts, like long prose, images, recordings and video, go to a model through OpenRouter.
+
+And every fact the model returns must come with a quote that really appears in the file. If the quote isn't there, the fact goes to a "held" list with a reason, such as evidence_not_found or schema_violation. Nothing disappears quietly.
+
+Think of a new employee summarising a pile of contracts for you. You'd trust them more if every line had a page number next to it. Page numbers don't make them right, but they make them checkable.
+
+It reads PDF, Word, Excel, PowerPoint, email (EML, MBOX), ZIP archives, SQLite files, Korean HWP, images, audio and video. Each fact keeps its page, cell, line or timestamp. It's a single Rust binary, Apache-2.0, and runs as a CLI or a stateless HTTP and gRPC service.
+
+What do the numbers say? All of them are the team's own, measured with Gemini 3 Flash Preview plus TypeSafe's Jev model.
+
+The good news: on 200 public documents in seven languages, none of the 2,757 relations it kept were the invented kind, by their own definition. It costs under a cent per document.
+
+The less good news: it still misses plenty. On 200 documents the team never tuned on, mean F1 fell from 0.713 to 0.644, and the newest version was no better than the one before it. The project is also less than two weeks old.
+
+So quoting fixes one failure, invention. It doesn't fix misreading. A quote can be real and still be read wrong, so a person still has to check the answers that matter, like that notice date.
+
+It also only extracts. Storing the graph and asking it the CEO's question happens in a separate tool from the same author, Auto Ontology MCP.
+
+If AI can always point to its source, the open question is whether we'll actually look.
+
+Links in reply 👇
