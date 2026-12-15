@@ -1,0 +1,186 @@
+===== 1. STORY =====
+
+Ontology Anything: Every Fact Has to Show Its Quote
+
+You ask an LLM to pull people, companies and deals out of 200 PDFs. It hands back a neat graph.
+
+Then someone asks where "Acme acquired Beta" came from, and nobody can find it in any of the files.
+
+That's the problem Ontology Anything goes after. It's an open-source Rust tool (Apache-2.0) that turns files into a knowledge graph, and it keeps a fact only if it can find the fact's quote in the source.
+
+How it works, step by step:
+
+• You give it a schema (YAML, JSON, or one you already have in OWL, Turtle, SQL DDL, JSON Schema or GraphQL), or let it induce one
+• Tables, CSV, JSON, calendars, contacts and code are parsed by Rust with zero model calls
+• Plain sentences like "Alex Chen leads Core Platform" can be matched by rules compiled from your schema, also with no model
+• Only the leftover prose, images, audio and video go to a model through OpenRouter (the default pipeline is tuned on Gemini 3 Flash Preview, and you can pin any model)
+• Every fact the model returns is checked: is its quote really in the file? If not, it goes to a "held" list with a reason, like evidence_not_found or schema_violation
+
+Nothing is dropped silently. You can read what it refused and why.
+
+For users: one command. It reads PDF, Word, PowerPoint, Excel, Korean HWP, email, ZIP archives, images, audio and video, and every fact keeps its page, cell, line or timestamp. There's an offline mode for structured files, so you can try it without an API key.
+
+For builders: it runs as a CLI or a stateless HTTP and gRPC service. One flag swaps the extraction algorithm (yours can be a Python or JS script), another swaps the evidence check, and another swaps the output: JSON-LD, Turtle, Neo4j CSV, GraphML, Mermaid, or a property graph for RAG.
+
+It builds on a few years of work. OntoGPT's SPIRES (2023) already did schema-first extraction with LinkML. Google's LangExtract maps each extraction to character offsets in the text. Neo4j's LLM Graph Builder and KGGen turn documents into graphs. What's different here is the mix: one Rust binary, many file types, and a hard rule that an unquoted fact doesn't make it into the output.
+
+Some caveats. All the benchmark numbers are the team's own, measured with Gemini 3 Flash Preview plus TypeSafe's Jev decision model. On four public datasets the default pipeline scores entity F1 0.889 and relation F1 0.620 on Re-DocRED. On 200 held-out documents mean F1 drops to 0.644 from 0.713, and the README says the newest version isn't better than the previous one there.
+
+"Zero unsupported facts" uses their own definition: a wrong relation whose two names aren't within three sentences of each other. A wrong fact with a real quote still gets through.
+
+And it's very young. First commit was December 6, 2026, v0.1.0 shipped December 13.
+
+The useful idea isn't a bigger model. It's making the model point at the page.
+
+Links in reply 👇
+
+
+===== 2. KARPATHY STYLE =====
+
+Ontology Anything, and the Case for Making the Model Cite Its Source
+
+Ontology Anything is a new Rust project that turns files into knowledge graphs, and its README is worth a slow read.
+
+The interesting part to me isn't the long list of file types. It's the routing.
+
+Most "LLM builds a knowledge graph" tools send everything to the model. This one sends each piece of input down the cheapest path that can prove it. A CSV row doesn't need a model, so Rust reads it. A sentence like "Alex Chen leads Core Platform" can be matched by rules compiled from your schema. Only the messy prose, images, audio and video reach the LLM.
+
+And then the LLM's output isn't trusted either. Each fact has to come with a quote, and the quote has to actually be in the file. If it isn't, the fact goes to a "held" bucket with a reason.
+
+A decent analogy is a student writing an exam with an open book. You don't grade the answer, you grade whether they can point to the page. Pointing doesn't make them right. It does make them checkable.
+
+That's roughly where I'd put it. On their own benchmarks (Gemini 3 Flash Preview plus TypeSafe's Jev decision model), mean F1 is 0.713 on the test split and 0.644 on 200 held-out documents. The README is candid that the newest pipeline isn't better than the last one held out. Re-DocRED relation F1 is 0.620. So it's still missing plenty of relations, it's just not inventing ones it can't quote.
+
+Their "0% unsupported facts" is also defined narrowly: a wrong relation whose two names aren't within three sentences of each other. A misread fact with a real quote passes.
+
+imo the honest version of the pitch is: cheaper, checkable, not magic.
+
+What I'd want to see next: the same held-out numbers with a different model behind it, and a sample of held facts read by a human, to see how many of the refusals were right.
+
+Links in reply 👇
+
+
+===== 3. SIMON WILLISON STYLE =====
+
+Notes on Ontology Anything
+
+Ontology Anything is a new Apache-2.0 Rust tool from Minhyeong Yu (gogoymh on GitHub). The README describes it as turning "any data into a verified ontology", with "provenance for every fact, from one stateless Rust microservice".
+
+v0.1.0 came out December 13, 2026. The first commit was a week before that.
+
+You can try it with no API key:
+
+ontology-anything extract examples/team.csv --schema examples/team.schema.yaml --offline
+
+In offline mode Rust parses CSV, TSV, JSON, JSONL, YAML, TOML, XML and HTML or Markdown tables with zero model calls. Prose, images, audio and video need an OpenRouter key.
+
+Two features stood out to me.
+
+The first is the evidence check. From the README: "A model's fact survives only if Rust finds it in the cited source; anything else lands in held with a reason." The reasons are things like evidence_not_found, schema_violation and conflict. You can swap the check with --verifier exact, fuzzy, off, or a script of your own.
+
+The second is --check-direction. If your schema says TAKES goes from Medication to Patient, a model will happily write "ticagrelor TAKES Elliot Marsh" and pass validation. This flag reads the document again with the relation ends hidden and flags the ones that disagree. In their test on Claude Haiku, swapped relations caught went from 3/10 to 10/10. It doubles the model calls, so it's off by default.
+
+Schemas can come from files you already have: OWL, Turtle, RDF/XML, JSON-LD, SQL DDL, JSON Schema or GraphQL SDL.
+
+Things to be careful about:
+
+• Every benchmark is self-reported, run on Gemini 3 Flash Preview with TypeSafe's Jev (an OpenRouter Decisions API model, still alpha)
+• Held-out mean F1 is 0.644 against 0.713 on the test split. RED-FM relation F1 is 0.110 held out
+• "Unsupported facts" means a relation whose names aren't within three sentences of each other. It isn't the same as "correct"
+• The five-domain benchmark uses gold the team wrote themselves, 30 documents
+• The project is days old, so flags and defaults may move
+
+Related work worth reading next to it: OntoGPT's SPIRES paper for schema-first extraction, and Google's LangExtract for source grounding with character offsets.
+
+Links in reply 👇
+
+
+===== 4. SWYX STYLE =====
+
+Knowledge Graph Extraction Is Turning Into a Provenance Problem
+
+For two years, "turn documents into a knowledge graph" mostly meant: chunk the text, prompt an LLM, store whatever came back.
+
+The newer tools are converging on a different question. Can you show where each fact came from?
+
+Roughly how the field splits right now:
+
+• Neo4j LLM Graph Builder: documents into Neo4j through LangChain's graph transformer. Graph-first, tied to Neo4j
+• Microsoft GraphRAG: builds a graph to answer questions over a corpus. Retrieval-first
+• KGGen: a Python library for text-to-graph, tested against GraphRAG on its own benchmark
+• OntoGPT / SPIRES: schema-first with LinkML, strongest in biomedicine
+• Google LangExtract: not a graph tool, but maps each extraction to exact character offsets
+
+Ontology Anything, which just shipped v0.1.0, sits between the last two. It's schema-first like SPIRES and grounded like LangExtract, then adds a lot of input types (Office, Korean HWP, audio, video, archives) and a lot of output types (JSON-LD, Turtle, Neo4j CSV, GraphML, Mermaid). It's a single Rust binary that runs as a CLI or a stateless HTTP and gRPC service.
+
+The design choice that matters: a model's fact is kept only if its quote is in the source. The rest goes to a "held" list with a reason. Tables and plain sentences skip the model completely.
+
+Their own numbers, on Gemini 3 Flash Preview plus TypeSafe's Jev: Re-DocRED relation F1 0.620, held-out mean F1 0.644, about $0.0074 per document. Self-reported, and the held-out gains over the last version are flat.
+
+It's also the first of three linked projects from the same author: this one extracts, Meta Ontology Lean checks mappings between ontologies with Lean, and Auto Ontology MCP stores the result for an AI assistant to query.
+
+My take: the extraction model is turning into a commodity. The part that differentiates these tools now is the boring layer around it, the parsers, the quote check, the reason codes. Agents will need that layer before anyone trusts them to write to a graph.
+
+Links in reply 👇
+
+
+===== 5. HAMEL HUSAIN STYLE =====
+
+Ontology Anything: What the Evals Say and What They Don't
+
+A new open-source tool, Ontology Anything, says it turns any file into a "verified" knowledge graph. Before you put it in a pipeline, read the benchmark section, because it's more honest than most.
+
+What it gives you:
+
+• A fact from the model is kept only when its quote is found in the source. Everything else goes to "held" with a reason code you can count
+• Tables, CSV, JSON and similar files are parsed with no model calls, so that part is deterministic
+• Recorded model responses (cassettes) are committed, so you can replay the benchmarks offline
+• A test split, a dev split and a 200-document held-out split nobody tuned on
+
+What it doesn't give you:
+
+• Correctness. The quote check proves the words exist, not that the relation was read right
+• Independent numbers. Everything is self-reported, on Gemini 3 Flash Preview plus TypeSafe's Jev
+• Big gains held out. Mean F1 is 0.713 on test and 0.644 held out. The README says v17 isn't better than v16 on held-out data (0.644 vs 0.646)
+• Strong relations everywhere. RED-FM multilingual relation F1 is 0.110 held out
+
+The "0.00% unsupported facts" headline needs a careful read. Their definition is a relation that isn't in the gold and whose two names aren't within three sentences of each other. That catches invented facts. It doesn't catch wrong ones that sit near each other.
+
+Credit where it's due: they publish the held-out drop themselves, and they built a check for a schema with a relation backwards. On their test, swapped relations caught went from 3/10 to 10/10, at twice the model calls.
+
+If you want to try it on your own data:
+
+1. Write 30 to 50 documents' worth of gold facts in your own schema. Not theirs
+2. Run the default strategy and save the full output, held list included
+3. Run one baseline: a plain prompt to the same model with the same schema
+4. Compare precision and recall per relation type, not one averaged F1
+5. Read 20 held facts and 20 kept facts by hand. The reason codes tell you where it fails
+
+Links in reply 👇
+
+
+===== 6. ETHAN MOLLICK STYLE =====
+
+Can We Make AI Show Its Work When It Reads Our Documents?
+
+Organisations want AI to read their files and build a map of what's in them: who works with whom, which contract covers which supplier, which drug a patient is on.
+
+The worry is simple. If the AI makes up one link, how would you know?
+
+A new open-source project, Ontology Anything, tries a straightforward answer. Every fact the AI writes down has to come with a quote, and the software checks that the quote really appears in the file. If it doesn't, the fact is set aside with a note saying why.
+
+Think of a new employee summarising a pile of reports for you. You'd trust them more if every line in their summary had a page number next to it. Not because page numbers make them right, but because you can check.
+
+The tool also skips the AI where it isn't needed. A spreadsheet or calendar is read by ordinary code. The AI only handles the messy parts, like long text, pictures, recordings and video.
+
+What do we actually know? The team's own tests are encouraging in one way and sobering in another.
+
+On the encouraging side, across 200 documents in seven languages, none of the 2,757 links it kept were the made-up kind, by their own measure. It costs well under a cent per document.
+
+On the sobering side, it still misses many real links. On documents the team never tuned on, its overall score fell from 0.713 to 0.644, and the newest version was no better than the one before. These are self-reported numbers from a project that's less than two weeks old.
+
+So "show your work" helps with one failure, invention. It doesn't fix the other, misreading. A quote can be real and still be read wrong.
+
+Which raises the question for the rest of us: if AI can always point to its source, will we check, or will the page number become one more thing we trust without looking?
+
+Links in reply 👇
