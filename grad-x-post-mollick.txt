@@ -1,0 +1,34 @@
+Do We Need The Smartest Model For Every Small Task?
+
+Many apps now call a frontier AI model for chores that are almost trivial. Is this message safe? Which of three models should handle this question?
+
+It's a bit like hiring a senior surgeon to take temperatures. They'll do it perfectly. It's also slow and expensive.
+
+A new open-source project called grad, from Gradiated (a brand of the analytics company PostHog), is built around a different idea. Take the records of what your app already did, and use them to teach a much smaller model to do just that one job.
+
+Small here means 100 million to 27 billion parameters. Models that size are faster and far cheaper to run, and you can run them on your own hardware.
+
+Not long ago, doing this meant hiring a specialist vendor, or spending a weekend with open-source libraries and a rented GPU. Now a small group of tools treats "train your own model" as something an ordinary developer can do:
+
+• Tinker, from Thinking Machines, runs the GPUs while you write the training method.
+• OpenPipe turns an app's request logs into a specialist model.
+• Predibase trains and serves many small add-on models on shared hardware.
+• Unsloth, Axolotl and TRL are libraries for teams that own their GPUs.
+
+grad sits in the middle. It borrows Tinker's way of splitting the work and OpenPipe's "logs in, model out" idea. It's free under the MIT license, and it shows you a price before training starts (their demo run costs about two cents).
+
+For many companies, the bigger question is where the data goes. You can use Gradiated's cloud, or run grad yourself. Self-host it, and your records, the training and the finished model stay on your own machines. Point its grader and its "teacher" model at models you host as well, and nothing has to leave the building.
+
+There's a trade-off hiding in that. If the teacher is a frontier model from an outside provider, your prompts go to that provider. Keep everything in-house, and your teacher may be a weaker model.
+
+The team says these trained small models can beat frontier ones on narrow tasks at 100 to 1,000 times lower cost. That's their claim, and the README doesn't link a test of it.
+
+The fair way to read it: narrow, repetitive tasks with clear right answers are the natural fit. Tasks that drift, or need broad knowledge of the world, are where a small specialist is most likely to stumble.
+
+It's also very new. The public code appeared in late November, and it's still in beta.
+
+If this pattern takes off, a company's AI might look less like one genius and more like a team: one smart generalist, plus dozens of small specialists trained on the company's own history and running on the company's own servers.
+
+Which raises the question: if your logs become your training data, how much of your AI's quality will come down to how well you kept records?
+
+Links in reply 👇
