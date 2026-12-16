@@ -1,0 +1,208 @@
+===== 1. STORY =====
+
+Context Mode: Why Your Coding Agent Forgets What It Was Doing
+
+You ask your coding agent to fix a failing test. It runs git log, reads a few big files, pulls a docs page, runs the linter. Forty minutes later it has forgotten what the bug was.
+
+Most of the time the model isn't the problem. The context window is full of raw tool output that nobody needed to read line by line.
+
+context-mode is a free, local plugin built for exactly that. It sits between the agent and its tools and stops big outputs from landing in the conversation.
+
+How it works, step by step:
+
+• A hook watches each tool call. Shell dumps like cat or tail, full reads of files over 16 KB, curl and web fetches get blocked
+• The agent is told to use the plugin's tool instead, and writes a short script that runs the command and prints only what matters
+• Only that printed part enters the context. The full output is split into chunks and stored in a local SQLite full-text index
+• When the agent needs a detail later, it searches that index instead of re-reading everything
+• It also keeps a journal of edits, commands and errors, so after the context gets compacted the agent gets a state summary of about 2 KB
+
+The numbers are the author's own, measured on macOS. On 36 benchmark cases with 10 KB or more of raw output, the median reply was 99.4% smaller than the raw output.
+
+One full debugging session went from 281,261 bytes of raw output to 3,266 bytes in context. The README estimates that at roughly 70K tokens down to about 817, using 4 bytes per token.
+
+For users: it installs into 11 coding agents, including Claude Code, Codex, Gemini CLI, Copilot CLI, Kiro and OpenCode. It needs Node 24.15 or later.
+
+For builders: the search side is plain and worth reading. Two FTS5 tables (stemmed words, plus trigrams for paths and names), BM25 ranking on each, merged with Reciprocal Rank Fusion. No embeddings and no LLM calls in the search.
+
+The idea isn't brand new. Cloudflare's Code Mode (Sept 2025) and Anthropic's "code execution with MCP" post (Nov 2025) both argued agents should write code and keep intermediate data out of context. Those focus on MCP tool calls. context-mode applies the idea to the agent's everyday tools, shell, file reads and web fetches, and adds the local index and session journal.
+
+A few caveats before you install it.
+
+The savings are measured in bytes, and the token figures are estimates.
+
+If the agent's script prints the wrong thing, the detail it needed isn't in context. It's still in the index, but the model has to think to search for it. One Hacker News commenter raised exactly this.
+
+"Sandbox" here means the output stays out of context. The README says the code runs on your machine as your user, with your files and network. Keep your agent's permission prompts on.
+
+The license is Elastic License 2.0. You can read and use the code, but it isn't OSI open source, and you can't offer it as a hosted service. There's also a separate paid product, Context Mode Gateway, which is where cross-session memory lives.
+
+It has 41.5K GitHub stars as of Dec 16, 2026.
+
+The bigger point: longer context windows help, but what you choose to put in them matters more.
+
+Links in reply 👇
+
+
+===== 2. KARPATHY STYLE =====
+
+Context Mode, and Treating the Context Window Like RAM
+
+I keep coming back to a simple framing: the context window is working memory, and most coding agents treat it like a log file.
+
+Every git log, every full file read, every fetched docs page gets appended. Nothing gets evicted on purpose. Then compaction runs and summarises a mess.
+
+context-mode (github: mksglu/context-mode) is a small, practical take on fixing that. The interesting part to me isn't the compression number. It's where the decision moves.
+
+Normally the model sees raw output and then decides what mattered. Here the model decides first, by writing a short script that runs the command and prints only the relevant part. The raw bytes go to disk, into a SQLite FTS5 index. So the model reads the answer, not the haystack.
+
+An analogy: it's the difference between photocopying a whole library book onto your desk and sending someone to the stacks with a specific question. The book is still there if you need page 214.
+
+Mechanically it's modest, which I like. Hooks intercept shell dumps, file reads over 16 KB and web fetches, and redirect them. Search is BM25 over two tables (stemmed words and trigrams), merged with reciprocal rank fusion. No embeddings. A journal keeps a roughly 2 KB state block for after compaction.
+
+The author's own benchmark (macOS, 36 cases with 10 KB+ of output): median reply 99.4% smaller than raw. One debugging session: 281,261 bytes raw, 3,266 bytes in context.
+
+I think the obvious failure mode is the one a Hacker News commenter pointed out. The model now has to know in advance what it's looking for. If the script prints a line count when it needed the commit messages, the useful information is one search away, and models don't always go and search.
+
+The lineage is clear too. Cloudflare's Code Mode and Anthropic's "code execution with MCP" made the same argument for MCP tools last year. This applies it to the shell, the filesystem and the web.
+
+Small print: bytes are measured, tokens are estimated at 4 bytes each. The "sandbox" runs on your host as your user. License is ELv2, source-available rather than open source.
+
+What I'd want to see: the same tasks run with and without it, scored on whether the agent got the task right, not just on how many bytes it saved. Compression that quietly drops the one line you needed is a bad trade, and right now we only have the byte side of the ledger.
+
+Links in reply 👇
+
+
+===== 3. SIMON WILLISON STYLE =====
+
+Notes on Context Mode, a Plugin That Keeps Tool Output Out of Your Agent's Context
+
+context-mode is a local plugin for coding agents. The GitHub description:
+
+"Free, local plugin that keeps tool output out of your coding agent's context window. Sandbox and SQLite FTS5 search, 99% fewer bytes in context."
+
+It supports 11 agents: Claude Code, Codex, Gemini CLI, Qwen Code, Pi, OMP, OpenCode, Copilot CLI, Kiro, VS Code (Copilot) and ZCode. Install for Claude Code is two commands:
+
+claude plugin marketplace add mksglu/context-mode
+claude plugin install context-mode@context-mode
+
+It needs Node 24.15.0 or later, and it uses Node's built-in node:sqlite, so there's no separate database to run.
+
+Two things I find interesting.
+
+First, the hook design. A PreToolUse hook checks each call and, if it would dump a lot of output, blocks it and tells the agent which tool to use instead. That covers curl and wget, web fetches, full reads of files over 16,384 bytes and one-file shell dumps like cat. A read with a line range goes through as normal. The agent then writes a script, and only what that script prints comes back, capped at 16 KB.
+
+Second, the search. Output is chunked at 4 KB and stored in two FTS5 tables, one Porter-stemmed and one trigram. Results from each are ranked with BM25 and merged with Reciprocal Rank Fusion (k = 60). It's a nice example of how far plain SQLite full-text search gets you without a vector database.
+
+Numbers, all from the README and run by the author on macOS arm64, bench dated 2026-11-01:
+
+• Median reply 99.4% smaller than raw output, across 36 cases of 10 KB or more
+• git log --stat: 164,385 B to 268 B
+• Biome lint: 288,523 B to 577 B
+• A full debugging session: 281,261 B to 3,266 B
+
+These are bytes. The token figures in the README are estimates at 4 bytes per token.
+
+Things to be careful about:
+
+• The README is direct about the sandbox: code "runs on your host as your user, with your files, your network and your environment". It means the output stays out of context, not that it's isolated
+• It recommends keeping the agent's own permission prompts on. In Claude Code, Bash deny rules apply to its execute tools, but commands built at runtime by string manipulation can slip past them
+• License is Elastic License 2.0, source-available. It isn't open source in the OSI sense
+• There's a separate hosted paid product, Context Mode Gateway, which routes your requests through its server. The local plugin and Gateway are easy to confuse in the README
+• On Hacker News in February, a commenter reported the hooks couldn't intercept MCP tool responses, and the author agreed it doesn't fix tool-definition bloat. Worth re-checking against the current version
+
+For background, read Cloudflare's "Code Mode" post and Anthropic's "Code execution with MCP" engineering post. Both make the same core argument for MCP tools.
+
+Links in reply 👇
+
+
+===== 4. SWYX STYLE =====
+
+Context Engineering Is Moving Out of the Prompt and Into the Harness
+
+For a while "context engineering" meant writing better prompts and stuffing in better docs. The newer work is about what you keep out.
+
+The idea came in waves:
+
+• Cloudflare Code Mode (Sept 2025): turn MCP tools into a TypeScript API, have the model write code, run it in an isolated Worker
+• Anthropic, "Code execution with MCP" (Nov 2025): present MCP servers as code, filter data in the execution environment, show the model five rows instead of 10,000
+• Claude Code's own limits: it already truncates big MCP outputs, at around 25K tokens per the HN thread
+• context-mode (mksglu): the same principle for the agent's everyday tools. Shell, file reads, web fetches
+
+That last one is where the attention has gone. It's at 41.5K GitHub stars as of Dec 16, 2026, and the README cites 1.2M npm downloads.
+
+What it does: hooks intercept outputs that would be large, the agent writes a script that prints just the relevant part, and the full output goes into a local SQLite FTS5 index it can search later. A session journal survives compaction as a 2 KB state block.
+
+The author's benchmark: median reply 99.4% smaller than raw, across 36 cases on macOS. Self-reported, and measured in bytes, not tokens.
+
+Where it fits: it's a harness add-on, not a model feature. It works across 11 agents, from Claude Code and Codex to Gemini CLI and Kiro. And it's source-available under ELv2, with a paid hosted Gateway alongside the free plugin. That's the open-core playbook arriving in agent tooling.
+
+The caveats are real. The model has to write the right filter, or the detail it needed stays in the index. The "sandbox" runs on your own machine as you. And nobody has published an independent eval of task success with and without it.
+
+My take: the next round of agent harness competition won't be about who has the biggest context window. It'll be about who decides best what goes into it, and this kind of plugin probably gets absorbed into the harnesses themselves.
+
+Links in reply 👇
+
+
+===== 5. HAMEL HUSAIN STYLE =====
+
+Context Mode Saves Bytes. Does It Save Your Agent's Accuracy?
+
+context-mode is getting a lot of attention (41.5K GitHub stars as of Dec 16, 2026). It's a plugin that stops coding agents from dumping big tool outputs into context.
+
+Before you add it to your setup, be clear about what it measures.
+
+What it gives you:
+
+• Hooks that block large shell dumps, full-file reads over 16 KB and web fetches, and redirect them to a script the agent writes
+• Only the script's printed output enters context. The rest is chunked into a local SQLite FTS5 index you can search
+• A session journal that gives the agent a 2 KB state block after compaction
+• Support for 11 agents, including Claude Code, Codex, Gemini CLI and Copilot CLI
+
+The headline result: median reply 99.4% smaller than raw output, on 36 cases with 10 KB or more of output. The author ran it on macOS. The repo includes the bench harness, which is good.
+
+What it doesn't give you:
+
+• Any measure of whether the agent finished the task correctly. The benchmark counts bytes, and tokens are estimated at 4 bytes each
+• Protection from a bad filter. If the agent's script prints a line count when it needed the error message, the error isn't in context. A Hacker News commenter made this point, and another replied that they'd removed the plugin
+• Isolation. Per the README, the code runs on your host as your user
+
+Byte reduction is a proxy. What you care about is whether your agent fixes the bug, in fewer turns, for less money. Those can move in different directions.
+
+If you want to know whether it helps on your codebase, here's a cheap way to find out:
+
+1. Pick 20 real tasks from your own history. Failing tests, small refactors, a bug from last week
+2. Run each with your current setup and save the transcripts. That's your baseline
+3. Run the same tasks with context-mode on
+4. Score pass or fail on each task, plus turns and cost
+5. Read the traces where it failed. Look for the moment the agent filtered out something it needed later, and whether it searched the index or just guessed
+
+If the pass rate holds and cost drops, keep it. If the pass rate drops, the byte savings don't matter.
+
+Links in reply 👇
+
+
+===== 6. ETHAN MOLLICK STYLE =====
+
+Does an AI Agent Work Better When It Sees Less?
+
+AI coding agents now read files, run commands and browse the web for you. Every one of those steps produces text, and all of it gets piled into the AI's short-term memory, which it calls its context window.
+
+When that memory fills up, the agent gets slower and more expensive, and it starts to lose track of what it was doing.
+
+A popular open tool called context-mode tries a simple fix. It has 41.5K stars on GitHub as of Dec 16, 2026.
+
+Think of a new employee who asks for a report and gets handed a printout of the entire company database. Context-mode asks the agent to write a quick query first, and to look only at the answer. The full printout goes into a filing cabinet, and the agent can search it later if it needs something.
+
+What do we know?
+
+The developer's own tests show big reductions. On 36 test cases, the typical answer the agent saw was 99.4% smaller than the raw output. One full debugging session went from about 70,000 tokens of raw output to around 800. Those token counts are estimates, and the tests were run by the developer on one kind of machine.
+
+Big tech companies have been arguing the same thing. Cloudflare and Anthropic both published approaches last year where AI agents write code to filter data instead of reading all of it.
+
+What we don't know is whether the work gets better. Saving space isn't the same as getting the right answer. If the agent asks the wrong question of the filing cabinet, it might miss the one detail that mattered, and some early users said that happened to them. So far, no independent study has tested whether agents finish more tasks correctly with it.
+
+There are practical caveats too. It runs code on your own computer with your own permissions. It's free to use but under a license that isn't fully open source, and the same developer sells a paid hosted version.
+
+So the question is bigger than one tool. We keep giving AI bigger memories. Maybe the more useful skill, for AI as for people, is knowing what not to pay attention to?
+
+Links in reply 👇
