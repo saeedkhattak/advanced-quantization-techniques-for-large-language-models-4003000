@@ -1,0 +1,6 @@
+Repo: https://github.com/mksglu/context-mode
+Docs: https://contextmode.ai/docs/engine/install
+Benchmarks: https://contextmode.ai/docs/engine/benchmarks
+Hacker News discussion: https://news.ycombinator.com/item?id=47193064
+Cloudflare, Code Mode: https://blog.cloudflare.com/code-mode/
+Anthropic, Code execution with MCP: https://www.anthropic.com/engineering/code-execution-with-mcp

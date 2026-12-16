@@ -1,0 +1,24 @@
+Context Engineering Is Moving Out of the Prompt and Into the Harness
+
+For a while "context engineering" meant writing better prompts and stuffing in better docs. The newer work is about what you keep out.
+
+The idea came in waves:
+
+• Cloudflare Code Mode (Sept 2025): turn MCP tools into a TypeScript API, have the model write code, run it in an isolated Worker
+• Anthropic, "Code execution with MCP" (Nov 2025): present MCP servers as code, filter data in the execution environment, show the model five rows instead of 10,000
+• Claude Code's own limits: it already truncates big MCP outputs, at around 25K tokens per the HN thread
+• context-mode (mksglu): the same principle for the agent's everyday tools. Shell, file reads, web fetches
+
+That last one is where the attention has gone. It's at 41.5K GitHub stars as of Dec 16, 2026, and the README cites 1.2M npm downloads.
+
+What it does: hooks intercept outputs that would be large, the agent writes a script that prints just the relevant part, and the full output goes into a local SQLite FTS5 index it can search later. A session journal survives compaction as a 2 KB state block.
+
+The author's benchmark: median reply 99.4% smaller than raw, across 36 cases on macOS. Self-reported, and measured in bytes, not tokens.
+
+Where it fits: it's a harness add-on, not a model feature. It works across 11 agents, from Claude Code and Codex to Gemini CLI and Kiro. And it's source-available under ELv2, with a paid hosted Gateway alongside the free plugin. That's the open-core playbook arriving in agent tooling.
+
+The caveats are real. The model has to write the right filter, or the detail it needed stays in the index. The "sandbox" runs on your own machine as you. And nobody has published an independent eval of task success with and without it.
+
+My take: the next round of agent harness competition won't be about who has the biggest context window. It'll be about who decides best what goes into it, and this kind of plugin probably gets absorbed into the harnesses themselves.
+
+Links in reply 👇

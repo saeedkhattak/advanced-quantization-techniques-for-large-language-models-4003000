@@ -1,0 +1,34 @@
+Context Mode Saves Bytes. Does It Save Your Agent's Accuracy?
+
+context-mode is getting a lot of attention (41.5K GitHub stars as of Dec 16, 2026). It's a plugin that stops coding agents from dumping big tool outputs into context.
+
+Before you add it to your setup, be clear about what it measures.
+
+What it gives you:
+
+• Hooks that block large shell dumps, full-file reads over 16 KB and web fetches, and redirect them to a script the agent writes
+• Only the script's printed output enters context. The rest is chunked into a local SQLite FTS5 index you can search
+• A session journal that gives the agent a 2 KB state block after compaction
+• Support for 11 agents, including Claude Code, Codex, Gemini CLI and Copilot CLI
+
+The headline result: median reply 99.4% smaller than raw output, on 36 cases with 10 KB or more of output. The author ran it on macOS. The repo includes the bench harness, which is good.
+
+What it doesn't give you:
+
+• Any measure of whether the agent finished the task correctly. The benchmark counts bytes, and tokens are estimated at 4 bytes each
+• Protection from a bad filter. If the agent's script prints a line count when it needed the error message, the error isn't in context. A Hacker News commenter made this point, and another replied that they'd removed the plugin
+• Isolation. Per the README, the code runs on your host as your user
+
+Byte reduction is a proxy. What you care about is whether your agent fixes the bug, in fewer turns, for less money. Those can move in different directions.
+
+If you want to know whether it helps on your codebase, here's a cheap way to find out:
+
+1. Pick 20 real tasks from your own history. Failing tests, small refactors, a bug from last week
+2. Run each with your current setup and save the transcripts. That's your baseline
+3. Run the same tasks with context-mode on
+4. Score pass or fail on each task, plus turns and cost
+5. Read the traces where it failed. Look for the moment the agent filtered out something it needed later, and whether it searched the index or just guessed
+
+If the pass rate holds and cost drops, keep it. If the pass rate drops, the byte savings don't matter.
+
+Links in reply 👇

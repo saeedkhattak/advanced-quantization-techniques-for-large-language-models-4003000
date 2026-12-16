@@ -1,0 +1,23 @@
+Does an AI Agent Work Better When It Sees Less?
+
+AI coding agents now read files, run commands and browse the web for you. Every one of those steps produces text, and all of it gets piled into the AI's short-term memory, which it calls its context window.
+
+When that memory fills up, the agent gets slower and more expensive, and it starts to lose track of what it was doing.
+
+A popular open tool called context-mode tries a simple fix. It has 41.5K stars on GitHub as of Dec 16, 2026.
+
+Think of a new employee who asks for a report and gets handed a printout of the entire company database. Context-mode asks the agent to write a quick query first, and to look only at the answer. The full printout goes into a filing cabinet, and the agent can search it later if it needs something.
+
+What do we know?
+
+The developer's own tests show big reductions. On 36 test cases, the typical answer the agent saw was 99.4% smaller than the raw output. One full debugging session went from about 70,000 tokens of raw output to around 800. Those token counts are estimates, and the tests were run by the developer on one kind of machine.
+
+Big tech companies have been arguing the same thing. Cloudflare and Anthropic both published approaches last year where AI agents write code to filter data instead of reading all of it.
+
+What we don't know is whether the work gets better. Saving space isn't the same as getting the right answer. If the agent asks the wrong question of the filing cabinet, it might miss the one detail that mattered, and some early users said that happened to them. So far, no independent study has tested whether agents finish more tasks correctly with it.
+
+There are practical caveats too. It runs code on your own computer with your own permissions. It's free to use but under a license that isn't fully open source, and the same developer sells a paid hosted version.
+
+So the question is bigger than one tool. We keep giving AI bigger memories. Maybe the more useful skill, for AI as for people, is knowing what not to pay attention to?
+
+Links in reply 👇

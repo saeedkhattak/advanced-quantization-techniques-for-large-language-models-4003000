@@ -1,0 +1,25 @@
+Context Mode, and Treating the Context Window Like RAM
+
+I keep coming back to a simple framing: the context window is working memory, and most coding agents treat it like a log file.
+
+Every git log, every full file read, every fetched docs page gets appended. Nothing gets evicted on purpose. Then compaction runs and summarises a mess.
+
+context-mode (github: mksglu/context-mode) is a small, practical take on fixing that. The interesting part to me isn't the compression number. It's where the decision moves.
+
+Normally the model sees raw output and then decides what mattered. Here the model decides first, by writing a short script that runs the command and prints only the relevant part. The raw bytes go to disk, into a SQLite FTS5 index. So the model reads the answer, not the haystack.
+
+An analogy: it's the difference between photocopying a whole library book onto your desk and sending someone to the stacks with a specific question. The book is still there if you need page 214.
+
+Mechanically it's modest, which I like. Hooks intercept shell dumps, file reads over 16 KB and web fetches, and redirect them. Search is BM25 over two tables (stemmed words and trigrams), merged with reciprocal rank fusion. No embeddings. A journal keeps a roughly 2 KB state block for after compaction.
+
+The author's own benchmark (macOS, 36 cases with 10 KB+ of output): median reply 99.4% smaller than raw. One debugging session: 281,261 bytes raw, 3,266 bytes in context.
+
+I think the obvious failure mode is the one a Hacker News commenter pointed out. The model now has to know in advance what it's looking for. If the script prints a line count when it needed the commit messages, the useful information is one search away, and models don't always go and search.
+
+The lineage is clear too. Cloudflare's Code Mode and Anthropic's "code execution with MCP" made the same argument for MCP tools last year. This applies it to the shell, the filesystem and the web.
+
+Small print: bytes are measured, tokens are estimated at 4 bytes each. The "sandbox" runs on your host as your user. License is ELv2, source-available rather than open source.
+
+What I'd want to see: the same tasks run with and without it, scored on whether the agent got the task right, not just on how many bytes it saved. Compression that quietly drops the one line you needed is a bad trade, and right now we only have the byte side of the ledger.
+
+Links in reply 👇

@@ -1,0 +1,41 @@
+Context Mode: Why Your Coding Agent Forgets What It Was Doing
+
+You ask your coding agent to fix a failing test. It runs git log, reads a few big files, pulls a docs page, runs the linter. Forty minutes later it has forgotten what the bug was.
+
+Most of the time the model isn't the problem. The context window is full of raw tool output that nobody needed to read line by line.
+
+context-mode is a free, local plugin built for exactly that. It sits between the agent and its tools and stops big outputs from landing in the conversation.
+
+How it works, step by step:
+
+• A hook watches each tool call. Shell dumps like cat or tail, full reads of files over 16 KB, curl and web fetches get blocked
+• The agent is told to use the plugin's tool instead, and writes a short script that runs the command and prints only what matters
+• Only that printed part enters the context. The full output is split into chunks and stored in a local SQLite full-text index
+• When the agent needs a detail later, it searches that index instead of re-reading everything
+• It also keeps a journal of edits, commands and errors, so after the context gets compacted the agent gets a state summary of about 2 KB
+
+The numbers are the author's own, measured on macOS. On 36 benchmark cases with 10 KB or more of raw output, the median reply was 99.4% smaller than the raw output.
+
+One full debugging session went from 281,261 bytes of raw output to 3,266 bytes in context. The README estimates that at roughly 70K tokens down to about 817, using 4 bytes per token.
+
+For users: it installs into 11 coding agents, including Claude Code, Codex, Gemini CLI, Copilot CLI, Kiro and OpenCode. It needs Node 24.15 or later.
+
+For builders: the search side is plain and worth reading. Two FTS5 tables (stemmed words, plus trigrams for paths and names), BM25 ranking on each, merged with Reciprocal Rank Fusion. No embeddings and no LLM calls in the search.
+
+The idea isn't brand new. Cloudflare's Code Mode (Sept 2025) and Anthropic's "code execution with MCP" post (Nov 2025) both argued agents should write code and keep intermediate data out of context. Those focus on MCP tool calls. context-mode applies the idea to the agent's everyday tools, shell, file reads and web fetches, and adds the local index and session journal.
+
+A few caveats before you install it.
+
+The savings are measured in bytes, and the token figures are estimates.
+
+If the agent's script prints the wrong thing, the detail it needed isn't in context. It's still in the index, but the model has to think to search for it. One Hacker News commenter raised exactly this.
+
+"Sandbox" here means the output stays out of context. The README says the code runs on your machine as your user, with your files and network. Keep your agent's permission prompts on.
+
+The license is Elastic License 2.0. You can read and use the code, but it isn't OSI open source, and you can't offer it as a hosted service. There's also a separate paid product, Context Mode Gateway, which is where cross-session memory lives.
+
+It has 41.5K GitHub stars as of Dec 16, 2026.
+
+The bigger point: longer context windows help, but what you choose to put in them matters more.
+
+Links in reply 👇

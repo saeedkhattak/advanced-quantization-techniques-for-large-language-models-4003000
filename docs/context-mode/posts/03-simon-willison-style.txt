@@ -1,0 +1,39 @@
+Notes on Context Mode, a Plugin That Keeps Tool Output Out of Your Agent's Context
+
+context-mode is a local plugin for coding agents. The GitHub description:
+
+"Free, local plugin that keeps tool output out of your coding agent's context window. Sandbox and SQLite FTS5 search, 99% fewer bytes in context."
+
+It supports 11 agents: Claude Code, Codex, Gemini CLI, Qwen Code, Pi, OMP, OpenCode, Copilot CLI, Kiro, VS Code (Copilot) and ZCode. Install for Claude Code is two commands:
+
+claude plugin marketplace add mksglu/context-mode
+claude plugin install context-mode@context-mode
+
+It needs Node 24.15.0 or later, and it uses Node's built-in node:sqlite, so there's no separate database to run.
+
+Two things I find interesting.
+
+First, the hook design. A PreToolUse hook checks each call and, if it would dump a lot of output, blocks it and tells the agent which tool to use instead. That covers curl and wget, web fetches, full reads of files over 16,384 bytes and one-file shell dumps like cat. A read with a line range goes through as normal. The agent then writes a script, and only what that script prints comes back, capped at 16 KB.
+
+Second, the search. Output is chunked at 4 KB and stored in two FTS5 tables, one Porter-stemmed and one trigram. Results from each are ranked with BM25 and merged with Reciprocal Rank Fusion (k = 60). It's a nice example of how far plain SQLite full-text search gets you without a vector database.
+
+Numbers, all from the README and run by the author on macOS arm64, bench dated 2026-11-01:
+
+• Median reply 99.4% smaller than raw output, across 36 cases of 10 KB or more
+• git log --stat: 164,385 B to 268 B
+• Biome lint: 288,523 B to 577 B
+• A full debugging session: 281,261 B to 3,266 B
+
+These are bytes. The token figures in the README are estimates at 4 bytes per token.
+
+Things to be careful about:
+
+• The README is direct about the sandbox: code "runs on your host as your user, with your files, your network and your environment". It means the output stays out of context, not that it's isolated
+• It recommends keeping the agent's own permission prompts on. In Claude Code, Bash deny rules apply to its execute tools, but commands built at runtime by string manipulation can slip past them
+• License is Elastic License 2.0, source-available. It isn't open source in the OSI sense
+• There's a separate hosted paid product, Context Mode Gateway, which routes your requests through its server. The local plugin and Gateway are easy to confuse in the README
+• On Hacker News in February, a commenter reported the hooks couldn't intercept MCP tool responses, and the author agreed it doesn't fix tool-definition bloat. Worth re-checking against the current version
+
+For background, read Cloudflare's "Code Mode" post and Anthropic's "Code execution with MCP" engineering post. Both make the same core argument for MCP tools.
+
+Links in reply 👇
