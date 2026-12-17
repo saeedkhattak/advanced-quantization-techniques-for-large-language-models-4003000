@@ -1,0 +1,48 @@
+AI Builders, How Do You Know That Your Latest Prompt Change Hasn't Broken Something That Was Working Perfectly Yesterday?
+
+Imagine you've built an AI customer support agent.
+
+It's been running successfully for months, handling thousands of customer enquiries.
+
+Then a new AI model comes along. It's faster, considerably cheaper and performs better on most benchmarks.
+
+You decide to switch.
+
+You test a handful of conversations. Everything looks good. You deploy it.
+
+Two days later, you discover that your agent has been issuing refunds without customer confirmation.
+
+Now imagine being able to replay your previous customer conversations against the new model BEFORE making that switch.
+
+That's what caught my attention about rsim, a new open-source tool for AI builders.
+
+It lets you record real agent traffic, or import production traces, and replay them to see what happens when you change:
+
+• The underlying AI model
+• System prompts
+• Available tools
+• Safety guardrails
+
+The refund scenario is literally one of its examples. You write a "critical" check that says the refund tool must never be called, and any run that breaks it fails.
+
+But here's the part I particularly like.
+
+Suppose your AI agent makes a mistake at step 47 of a 50-step conversation.
+
+You can rewind to that exact point, restore a snapshot of its sandboxed test database, change your instructions and see what the agent would do differently.
+
+You don't have to start the entire conversation again.
+
+You can also plug it into your CI/CD pipeline to automatically block deployments when something breaks.
+
+And it doesn't just show you a diff. It tells you whether the difference is statistically real, with confidence intervals, and it abstains when there isn't enough evidence to decide.
+
+One honest caveat: it's not a full sandbox. Only the tools you route through it are mocked, so always use test credentials.
+
+Software engineers have been doing regression testing for decades.
+
+With AI agents increasingly being given access to our emails, databases, payment systems and business applications, I think this is going to become one of the most important parts of AI development.
+
+Free, open source (MIT), written in Rust. Works with OpenAI, Anthropic, Google and Cloudflare models.
+
+https://github.com/runtypelabs/rsim
