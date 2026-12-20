@@ -1,0 +1,203 @@
+=== 1. STORY ===
+
+JD Just Open-Sourced A Voice Agent That Lets You Interrupt It Mid-Word
+
+Picture a robot arm typing on a keyboard.
+
+You asked it to type LOL. It has pressed L, then O. You change your mind and say: "Make it LOVE instead. Keep the first two letters."
+
+Most agents would start over. AnyDive is built to notice what it already typed and add just V and E.
+
+That's the demo in AnyDive, a new open-source project from JD.com's JoyAI team. The first commit landed on 17 December 2026, three days after OpenAI launched Skydive, its voice agent for the Mac.
+
+How it works, in plain steps:
+
+• You speak or type a task.
+• The agent looks at the screen (or the robot's cameras) and plans a few actions.
+• A small model on your machine (Silero) listens for speech. The moment you start talking, it pauses the actions.
+• Your correction goes to the model, and the task carries on from where it stopped.
+• Esc pauses. Esc twice ends the session. Finished actions stay done.
+
+For users:
+
+There's a macOS app for Apple silicon, a Windows 11 preview and an Android 13+ preview that needs a Mac running the backend. Linux is build-from-source for now.
+
+You bring your own model key. The Mac setup walks you through an OpenAI-compatible API, and the desktop app also lists Gemini, OpenRouter, DeepSeek and local models.
+
+For builders:
+
+The robot side is all simulation. LIBERO for one arm (it can run on a CPU), RoboDojo for two arms (NVIDIA GPU, Isaac Sim 5.1), and ROSWorld, where a simulated arm uses a simulated mouse and keyboard on an Ubuntu VM. Each demo is a browser console with HTTP and WebSocket endpoints, plus trajectory scoring.
+
+It didn't come from nowhere. The desktop app builds on Opensky and borrows dry runs, input checks and repeat protection from Freefall, two MIT-licensed Skydive alternatives. The README thanks both.
+
+A few caveats.
+
+The feature table that says AnyDive does things Opensky and Freefall don't is the team's own comparison.
+
+The Mac build is ad hoc signed and not notarized. The Windows preview is unsigned.
+
+Your instructions, screenshots and audio go to whatever cloud provider you pick. The team says to try it first on a desktop with nothing sensitive on it.
+
+The 20-round cutoff is off, so long tasks can run up API costs (the defaults are a 15-minute and 200,000-token budget).
+
+And it's three days old. 655 stars at the time of writing.
+
+The bigger point: the next fight in agents may be less about who clicks best and more about who handles "wait, not that" best.
+
+Links in reply 👇
+
+
+=== 2. KARPATHY STYLE ===
+
+AnyDive: Interruption Is The Real Interface
+
+AnyDive is a new open-source repo from JD.com's JoyAI team. It does voice control of computers, phones and simulated robots.
+
+On the surface it's another Skydive alternative. OpenAI shipped Skydive on 14 December, Opensky and Freefall followed fast, and AnyDive's first commit is 17 December.
+
+I think the interesting part isn't the clicking though. It's how it treats you cutting in.
+
+An agent that runs a plan is a bit like a player piano. It plays the roll. A person at a keyboard can stop mid-bar when someone says "no, the other song." What AnyDive tries to add is that second thing.
+
+Concretely, from the README:
+
+A small speech detector (Silero) runs locally and pauses actions the moment it hears you, before any cloud call.
+
+When typing gets interrupted it tracks which characters already went out. Their demo: the robot is typing LOL, you see LO, you say make it LOVE, and it should add VE instead of retyping.
+
+You can ask a read-only question mid-task and then resume the original task.
+
+Then they push the same loop onto robots. In ROSWorld a simulated arm literally moves a simulated mouse on an Ubuntu VM shown on a simulated monitor. Kind of wonderful as a stress test: every action is slow, physical and easy to interrupt halfway.
+
+What I'd keep in mind. The comparison table versus Opensky and Freefall is the authors' own. The robots are all in simulation. Desktop builds are unsigned or ad hoc signed previews. And the repo is three days old.
+
+What I'd actually want to see is a number. How often does a mid-action correction land correctly versus a restart? Across a few hundred interruptions, on the same starting screen. That's the metric this whole design is betting on.
+
+Links in reply 👇
+
+
+=== 3. SIMON WILLISON STYLE ===
+
+Notes On AnyDive, JD's Open-Source Voice Agent For Computers And Robots
+
+AnyDive is a new repo from the JoyAI team at JD.com. GitHub describes it as "a unified Anything-Use Agent (AUA) framework by Joy Future Academy for real-time, interruptible voice control of computers, phones, and robots."
+
+First commit: 17 December 2026. 60 commits so far. Apache-2.0 at the root, with the desktop app folder under MIT because it's derived from other projects.
+
+The README is upfront about where it comes from: the desktop client "builds on Opensky and adapts Freefall's dry runs, input checks, screen change detection and repeat protection." Both are MIT-licensed open alternatives to OpenAI's Skydive, which launched on 14 December.
+
+What you can run today:
+
+• macOS app for Apple silicon (ad hoc signed, not notarized)
+• Windows 11 x64 preview (unsigned)
+• Android 13+ preview, paired with a backend on a Mac
+• Three simulated robot demos: LIBERO, RoboDojo and ROSWorld
+
+Two features stand out.
+
+The first is the voice handling. Silero detects speech locally and "speaking pauses actions locally." You can then say "Pause", "Status", "Continue", "Cancel task" or a correction.
+
+The second is ROSWorld. A simulated arm operates an Ubuntu VM through a simulated mouse and keyboard, guided by four camera views. The suggested test is to ask it to type LOL, then change it to LOVE once you see LO.
+
+Things to be careful about.
+
+Privacy. In their words: "When you use a cloud provider, AnyDive sends it your instructions, any screen images needed for the task and, when voice is on, audio."
+
+Cost. "The 20-round cutoff is disabled, so longer tasks can incur more API charges." Defaults are 15 minutes and 200,000 tokens.
+
+Destructive actions. Deletion markers and known destructive shortcuts need confirmation, but the README warns "unmarked buttons can still cause unintended changes."
+
+Claims. The feature table that puts AnyDive ahead of Opensky and Freefall is the project's own. I didn't find independent tests yet.
+
+The nice part for anyone poking at it: there's a test suite that runs without API keys or a simulator, using mock backends.
+
+Links in reply 👇
+
+
+=== 4. SWYX STYLE ===
+
+The Skydive Clone Wars Just Got A Robot Arm
+
+Six days ago OpenAI shipped Skydive: voice control for your Mac inside ChatGPT, Pro or Business Premium only.
+
+The open-source response has been fast. Quick map, star counts as of 20 December:
+
+• Skydive (OpenAI): macOS 26+, paid plans, live video of the desktop instead of screenshot loops.
+• Freefall: macOS 14+ on Apple silicon, any model, MIT. 34k stars.
+• Opensky: macOS, Windows and Linux, ChatGPT, Gemini Live or offline with Ollama and Whisper, MIT. 6.2k stars.
+• AnyDive (JD.com's JoyAI team): builds on Opensky and Freefall, adds Android and simulated robots. 655 stars, three days old.
+
+AnyDive's bet is different from the others. It calls itself an "Anything-Use Agent" and puts computer-use agents and robot-use agents in one framework.
+
+Same interruption loop, many bodies. A Mac. A Windows PC. An Android phone driven from a Mac. A one-arm robot in LIBERO, a two-arm robot in RoboDojo, and a robot in ROSWorld that operates a desktop by physically pushing a simulated mouse.
+
+The pitch is that the hard part is the human in the loop. Speech pauses actions locally. Interrupted typing is tracked. You can ask a side question and resume.
+
+Some honesty on the scorecard: the "only we do this" table is AnyDive's own. The robots are simulated. Desktop builds are previews.
+
+My take: clicking a button is becoming table stakes. The layer that will matter is interruption, the protocol for "stop, change this, carry on" that works the same whether the hands are a cursor or a gripper. Whoever standardises that loop owns the agent UX, regardless of whose model sits underneath.
+
+Links in reply 👇
+
+
+=== 5. HAMEL HUSAIN STYLE ===
+
+AnyDive Has A Good Idea. Now It Needs An Eval For It.
+
+AnyDive is a new open-source voice agent from JD.com's JoyAI team. It controls Macs, Windows PCs, Android phones and simulated robots, and it's built around interruption: talk over it and it pauses, correct it and it continues.
+
+Here's what it gives you.
+
+• Desktop apps (macOS, Windows preview) and an Android preview, bring your own model key.
+• Three robot sims with browser consoles: LIBERO (one arm), RoboDojo (two arms), ROSWorld (a robot using a keyboard and mouse).
+• A benchmarks package with trajectory scoring, recording and batch evaluation.
+• Metrics in the latest commit (19 December): time to first token and cache stats, plus context policies.
+• Tests that run without API keys using mock backends.
+
+Here's what it doesn't give you yet.
+
+• Any published success rate for interruptions. The README has a feature checklist, not numbers.
+• Independent comparison. The table versus Opensky and Freefall is the authors' own.
+• Real robots. Everything on the robot side is simulation.
+• Guardrails you can lean on. Confirmations cover marked deletions and known destructive shortcuts. Everything else is on you.
+
+The scoring infrastructure is there, which is the encouraging part. If you want to know whether the interruption feature actually works for your tasks:
+
+1. Write 30 tasks with a planned interruption point in each (mid-typing, mid-drag, mid-reach).
+2. Run each with no interruption first. That's your baseline success rate and cost.
+3. Run them again with the correction spoken at the interruption point. Compare against a restart from scratch.
+4. Fix the starting screen or scene and the model config so the runs are comparable.
+5. Read the traces for the failures. Did it double-type? Lose the original goal? Act on a stale screenshot?
+
+Do that and you'll know more than any feature table can tell you.
+
+Links in reply 👇
+
+
+=== 6. ETHAN MOLLICK STYLE ===
+
+What If You Could Interrupt An AI The Way You Interrupt A Person?
+
+When you give a colleague instructions, you don't wait until they're done to correct them. You say "actually, not that one" halfway through. They adjust.
+
+Most AI agents don't work like that. You set a task, they run, and if you change your mind you stop them and start again.
+
+A new open-source project from JD.com, called AnyDive, is built around that gap. It lets you control a computer, an Android phone or a simulated robot by voice, and talk over it while it works.
+
+An everyday example from their demo. A robot arm is typing on a keyboard. You asked for LOL. When you see LO, you say "make it LOVE instead." It should keep the first two letters and add the rest.
+
+It arrives in a busy week. OpenAI launched Skydive, voice control for the Mac, on 14 December. Open-source copies like Freefall and Opensky followed quickly, and AnyDive builds on both.
+
+What we actually know:
+
+The software is public, three days old, and free to use under open licenses. You pay for whichever AI model you connect.
+
+The robots are all in simulation, not physical machines.
+
+The claims that it handles interruptions better than the alternatives come from the team itself. No outside testing yet.
+
+The other side matters too. To work, it sends your instructions, screenshots and voice to an AI provider. It can click and type on your real desktop. The team's own advice is to try it on a computer with nothing sensitive on it.
+
+So the open question isn't whether AI can use a computer anymore. It's whether we'll be comfortable working alongside one that's acting while we talk, and how quickly we'll learn when to cut in.
+
+Links in reply 👇
