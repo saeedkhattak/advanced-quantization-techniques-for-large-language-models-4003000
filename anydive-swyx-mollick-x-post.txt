@@ -1,25 +1,27 @@
-What If You Could Interrupt An AI The Way You Interrupt A Person?
+One Open-Source Agent For Your Computer, Your Phone And A Robot Arm
 
-When you give a colleague instructions, you don't wait until they're done to correct them. You say "actually, not that one" halfway through, and they adjust.
+Most voice agents this month do one thing: drive your computer.
 
-Most AI agents don't work like that. You set a task, they run, and if you change your mind you stop them and start again.
-
-That gap is getting a lot of attention this week. On 14 December OpenAI shipped Skydive, voice control for your Mac inside ChatGPT, for Pro and Business Premium plans. Open-source answers followed within days.
+On 14 December OpenAI shipped Skydive, voice control for your Mac inside ChatGPT, for Pro and Business Premium plans. Open-source answers followed within days.
 
 A quick map, with star counts as of 20 December:
 
-• Skydive (OpenAI): macOS 26+, paid plans, watches a live video of the desktop instead of looping screenshots.
-• Freefall: macOS 14+ on Apple silicon, any model, MIT. 34k stars.
-• Opensky: macOS, Windows and Linux, ChatGPT, Gemini Live or offline with Ollama and Whisper, MIT. 6.2k stars.
-• AnyDive (JD.com's JoyAI team): builds on Opensky and Freefall, adds Android and simulated robots. 655 stars, three days old.
+• Skydive (OpenAI): Mac only for now, paid plans, watches a live video of the desktop.
+• Freefall: Mac (macOS 14+, Apple silicon), any model, MIT. 34k stars.
+• Opensky: Mac, Windows and Linux, ChatGPT, Gemini Live or offline with Ollama and Whisper, MIT. 6.2k stars.
+• AnyDive (JD.com's JoyAI team): builds on Opensky and Freefall, then goes past the desktop. 655 stars, three days old.
 
-AnyDive is the one built around that interruption gap. It calls itself an "Anything-Use Agent" and puts computer agents and robot agents in one framework. You can control a Mac, a Windows PC, an Android phone (driven from a Mac) or a simulated robot by voice, and talk over it while it works.
+That last part is what makes AnyDive different. It calls itself an "Anything-Use Agent" and puts three kinds of agent in one framework:
 
-An everyday example from their demo. A robot arm is typing on a keyboard. You asked for LOL. When you see LO, you say "make it LOVE instead." It should keep the first two letters and add the rest.
+• Your computer: a Mac app and a Windows 11 preview.
+• Your phone: an Android 13+ preview, with a Mac running the backend.
+• Robots: one arm in LIBERO, two arms in RoboDojo, and ROSWorld, where a robot arm uses a desktop by physically pushing a simulated mouse and pressing keys.
 
-The way it handles that: a small speech detector on your machine pauses the actions the moment you talk, before anything goes to the cloud. Interrupted typing is tracked. You can ask a side question and pick the task back up.
+Think of it like one driver who can switch cars. The same loop of looking, planning and acting runs whether the hands are a cursor, a phone screen or a gripper.
 
-The robots come in three flavours. One arm in LIBERO, two arms in RoboDojo, and ROSWorld, where a robot operates a desktop by pushing a simulated mouse.
+The second idea is interruption, and here it's worth being precise. Talking over an agent isn't new. Skydive lets you interrupt and redirect it mid-task. Freefall's Live mode (a preview) stops its running actions when you talk over it. Opensky stops when you say "Stop", press Esc or start typing.
+
+What AnyDive adds is detail on what happens after you cut in. Their demo: the robot is typing LOL, you see LO, you say "make it LOVE instead", and it should keep the first two letters and add VE. It also says it tracks characters already typed, lets you ask a read-only question mid-task and then resume, and replans robot motion mid-movement. I didn't find those three documented in the Opensky or Freefall READMEs.
 
 What we actually know:
 
@@ -27,14 +29,14 @@ The software is public and free under open licenses. You pay for whichever AI mo
 
 The robots are all in simulation, not physical machines.
 
-The table saying it handles interruptions better than the alternatives is the team's own. No outside testing yet.
+The feature table comparing it with Opensky and Freefall is the team's own. No outside testing yet.
 
 The desktop builds are previews. The Mac one isn't notarized and the Windows one is unsigned.
 
-The other side matters too. To work, it sends your instructions, screenshots and voice to an AI provider, and it can click and type on your real desktop. The team's advice is to try it on a computer with nothing sensitive on it.
+To work, it sends your instructions, screenshots and voice to an AI provider, and it can click and type on your real desktop. The team's advice is to try it on a computer with nothing sensitive on it.
 
-My take: clicking a button is becoming table stakes. What will matter is the loop for "stop, change this, carry on", one that works the same whether the hands are a cursor or a gripper. Whoever gets that loop right shapes how we work with agents, whatever model sits underneath.
+My take: clicking a button is becoming table stakes. The next step is one agent loop that works across a laptop, a phone and a robot, and handles "stop, change this, carry on" the same way on each.
 
-Which leaves a more human question. Will we get comfortable working next to something that acts while we talk, and how fast will we learn when to cut in?
+Which leaves a more human question. When the same assistant can use your laptop, your phone and a robot arm, how much of our day will we hand to it, and how fast will we learn when to cut in?
 
 Links in reply 👇
