@@ -1,0 +1,40 @@
+What If You Could Interrupt An AI The Way You Interrupt A Person?
+
+When you give a colleague instructions, you don't wait until they're done to correct them. You say "actually, not that one" halfway through, and they adjust.
+
+Most AI agents don't work like that. You set a task, they run, and if you change your mind you stop them and start again.
+
+That gap is getting a lot of attention this week. On 14 December OpenAI shipped Skydive, voice control for your Mac inside ChatGPT, for Pro and Business Premium plans. Open-source answers followed within days.
+
+A quick map, with star counts as of 20 December:
+
+• Skydive (OpenAI): macOS 26+, paid plans, watches a live video of the desktop instead of looping screenshots.
+• Freefall: macOS 14+ on Apple silicon, any model, MIT. 34k stars.
+• Opensky: macOS, Windows and Linux, ChatGPT, Gemini Live or offline with Ollama and Whisper, MIT. 6.2k stars.
+• AnyDive (JD.com's JoyAI team): builds on Opensky and Freefall, adds Android and simulated robots. 655 stars, three days old.
+
+AnyDive is the one built around that interruption gap. It calls itself an "Anything-Use Agent" and puts computer agents and robot agents in one framework. You can control a Mac, a Windows PC, an Android phone (driven from a Mac) or a simulated robot by voice, and talk over it while it works.
+
+An everyday example from their demo. A robot arm is typing on a keyboard. You asked for LOL. When you see LO, you say "make it LOVE instead." It should keep the first two letters and add the rest.
+
+The way it handles that: a small speech detector on your machine pauses the actions the moment you talk, before anything goes to the cloud. Interrupted typing is tracked. You can ask a side question and pick the task back up.
+
+The robots come in three flavours. One arm in LIBERO, two arms in RoboDojo, and ROSWorld, where a robot operates a desktop by pushing a simulated mouse.
+
+What we actually know:
+
+The software is public and free under open licenses. You pay for whichever AI model you connect.
+
+The robots are all in simulation, not physical machines.
+
+The table saying it handles interruptions better than the alternatives is the team's own. No outside testing yet.
+
+The desktop builds are previews. The Mac one isn't notarized and the Windows one is unsigned.
+
+The other side matters too. To work, it sends your instructions, screenshots and voice to an AI provider, and it can click and type on your real desktop. The team's advice is to try it on a computer with nothing sensitive on it.
+
+My take: clicking a button is becoming table stakes. What will matter is the loop for "stop, change this, carry on", one that works the same whether the hands are a cursor or a gripper. Whoever gets that loop right shapes how we work with agents, whatever model sits underneath.
+
+Which leaves a more human question. Will we get comfortable working next to something that acts while we talk, and how fast will we learn when to cut in?
+
+Links in reply 👇
