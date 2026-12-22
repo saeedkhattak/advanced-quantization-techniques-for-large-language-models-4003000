@@ -63,8 +63,8 @@ export function begin() { reset(); Q.mode = 'fight'; Q.next = 2.6; Q.n = 0; atk 
 const say = (t, d = 1.6) => { $('msg').textContent = t; $('msg').className = 'on'; Q.msg = d; };
 G.onLeap = () => { hurtBoss(Q.mode === 'fight' ? .125 : .3, true); if (Q.mode === 'fight') { if (hp <= 0) win(); else act.boss('reel'); } };
 G.onHit = () => { if (Q.mode === 'fight' && hp <= 0) win(); };
-function win() { if (Q.mode !== 'fight') return; Q.mode = 'win'; Q.t = 0; act.die(); $('hud').className = ''; snd.music(0); }
-function lose() { Q.mode = 'lose'; Q.t = 0; $('hud').className = ''; snd.music(0); }
+function win() { if (Q.mode !== 'fight') return; Q.msg = 0; $('msg').className = ''; Q.mode = 'win'; Q.t = 0; act.die(); $('hud').className = ''; snd.music(0); }
+function lose() { Q.msg = 0; $('msg').className = ''; Q.mode = 'lose'; Q.t = 0; $('hud').className = ''; snd.music(0); }
 export function tap() { if (Q.mode !== 'fight' || leapT >= 0 || Q.stun > 0) return; const busy = N.act && N.act !== KA.rest && N.t < .42 && !h.dash; if (atk && !atk.done) { const l = atk.at - Q.T; if (l < .24 && !busy && !atk.early && l > -.06) { atk.done = 1; act.parry(atk.s === 'L' ? -1 : 1); G.slow = .18; Q.slow = .42; Q.follow = .30; return; } if (l < .5) { atk.early = 1; return; } } if (busy) return; const n = Q.combo = ((Q.combo || 0) % 3) + 1; act.cut(n, n === 3 ? .034 : .017); }
 export function dodge(d) { if (Q.mode !== 'fight' || leapT >= 0 || h.dash || Q.stun > 0) return; act.dash(d); Q.safe = .55; }
 export function game(dt) {
