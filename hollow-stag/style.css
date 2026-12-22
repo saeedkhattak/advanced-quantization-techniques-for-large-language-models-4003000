@@ -1,0 +1,17 @@
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#05080e;overflow:hidden;color:#e9e2d2;font-family:'Cormorant Garamond',Georgia,serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ui{position:fixed;inset:0;pointer-events:none}
+#hud{opacity:0;transition:opacity .6s}#hud.on{opacity:1}
+#bn{position:absolute;top:calc(env(safe-area-inset-top) + 3.2vmin);left:0;right:0;text-align:center;font:700 clamp(15px,3vmin,30px)/1 'Cormorant SC',Georgia,serif;letter-spacing:.06em;text-shadow:0 1px 8px #000}
+#bb{position:absolute;top:calc(env(safe-area-inset-top) + 7.4vmin);left:50%;width:min(76vw,82vmin);transform:translateX(-50%);height:max(5px,.9vmin);background:#0a0c12cc;box-shadow:0 0 0 1px #b98a4a88,0 2px 14px #000a}
+#bb:before,#bb:after{content:"";position:absolute;top:50%;width:1.9vmin;height:1.9vmin;background:#0d0f15;box-shadow:0 0 0 1px #b98a4a;transform:translate(-50%,-50%) rotate(45deg);left:0}#bb:after{left:100%}
+#bb i,#bb b,#kb b{position:absolute;left:0;top:0;bottom:0}#bb i{background:#e9c98d}#bb b{background:linear-gradient(#ff8a3c,#b3260c)}
+#kb{position:absolute;left:calc(env(safe-area-inset-left) + 4vmin);bottom:calc(env(safe-area-inset-bottom) + 4.4vmin);width:min(44vw,38vmin);height:max(4px,.7vmin);background:#0a0c12cc;box-shadow:0 0 0 1px #8fa6c488}#kb b{background:linear-gradient(#dfe9f7,#7f96b8)}
+#msg{position:absolute;left:0;right:0;bottom:16%;text-align:center;font:italic 500 clamp(20px,4vmin,34px)/1.2 'Cormorant Garamond',Georgia,serif;text-shadow:0 1px 10px #000,0 0 2px #000;opacity:0;transition:opacity .3s}#msg.on{opacity:1}
+#title{position:absolute;inset:auto 0 0;padding:0 24px calc(env(safe-area-inset-bottom) + 7vh);text-align:center;pointer-events:auto;transition:opacity .5s;background:linear-gradient(#05080e00,#05080ecc 60%)}#title.off{opacity:0;pointer-events:none}
+#title h1{font:700 clamp(42px,9.5vmin,104px)/.95 'Cormorant SC',Georgia,serif;letter-spacing:.01em;text-wrap:balance;text-shadow:0 2px 30px #000}
+#title p{max-width:32ch;margin:14px auto 22px;font-size:clamp(18px,2.6vmin,24px);line-height:1.35;text-shadow:0 1px 8px #000}
+#go{font:700 21px/1 'Cormorant SC',Georgia,serif;letter-spacing:.05em;color:#160a04;background:#f0a24e;border:0;border-radius:2px;padding:16px 40px;min-height:52px;cursor:pointer}#go:hover{background:#ffbd70}#go:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){#hud,#msg,#title{transition:none}}
+#load{position:absolute;inset:auto 0 12%;text-align:center;font-size:20px}
